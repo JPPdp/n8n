@@ -1,0 +1,522 @@
+{
+  "name": "Notify Slack of scheduled person",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup\n1. Create Data Table **Scheduled Slack Messages** with columns: name, email, number, scheduledAt, slackMessaged, messagedAt.\n2. Open both Data Table nodes and select that table.\n3. Create a Slack credential, then open **Post Slack notice**, select the credential, and pick the channel.\n4. Activate, then POST to `/webhook/scheduled-person`.\n\nDuplicate rule: same email + same scheduledAt skips Slack. A new time can notify again. If no time is sent, the workflow uses now.",
+        "height": 320,
+        "width": 420,
+        "color": 5
+      },
+      "id": "b7e1a010-0001-4000-8000-000000000001",
+      "name": "Setup note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scheduled-person",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b7e1a010-0002-4000-8000-000000000002",
+      "name": "Webhook scheduled person",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "scheduled-person-notify"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate webhook input and set the schedule time.\n// This is a triggered event. The caller sends name, email, and number.\n// Optional time fields: scheduledAt, scheduled_at, or time.\n\nconst raw = $input.first().json || {};\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nconst name = String(body.name || '').trim();\nconst email = String(body.email || '').trim().toLowerCase();\nconst number = String(body.number || body.phone || '').trim();\n\nconst problems = [];\n\nif (!name) {\n  problems.push('name is required');\n}\n\nif (!email) {\n  problems.push('email is required');\n}\n\nif (!number) {\n  problems.push('number is required');\n}\n\n// Schedule time:\n// - Use the provided time when the webhook includes scheduledAt, scheduled_at, or time.\n// - If no time is provided, default to the current timestamp (time now).\nconst providedTime = body.scheduledAt || body.scheduled_at || body.time || '';\nlet scheduledAt = null;\nlet usedDefaultTime = false;\n\nif (String(providedTime).trim()) {\n  const parsed = new Date(providedTime);\n  if (Number.isNaN(parsed.getTime())) {\n    problems.push('scheduled time is not a valid date');\n  } else {\n    // Normalize to ISO so the duplicate check uses one stable time format.\n    scheduledAt = parsed.toISOString();\n  }\n} else {\n  // No time provided: use time now.\n  scheduledAt = new Date().toISOString();\n  usedDefaultTime = true;\n}\n\nif (problems.length) {\n  return [{\n    json: {\n      ok: false,\n      status: 400,\n      error_code: 'validation_error',\n      error: problems.join('; '),\n    },\n  }];\n}\n\nconst message =\n  `${name} is set for a scheduled appointment on ${scheduledAt}. Email: ${email}. Number: ${number}.`;\n\nreturn [{\n  json: {\n    ok: true,\n    name,\n    email,\n    number,\n    scheduledAt,\n    usedDefaultTime,\n    message,\n    receivedAt: new Date().toISOString(),\n  },\n}];\n"
+      },
+      "id": "b7e1a010-0003-4000-8000-000000000003",
+      "name": "Validate and set schedule time",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Commented time logic: if the webhook omits scheduledAt/scheduled_at/time, use now."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ok-check",
+              "leftValue": "={{ $('Validate and set schedule time').item.json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7e1a010-0004-4000-8000-000000000004",
+      "name": "Input is valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"error\": {{ JSON.stringify($('Validate and set schedule time').item.json.error_code) }},\n  \"message\": {{ JSON.stringify($('Validate and set schedule time').item.json.error) }}\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "b7e1a010-0005-4000-8000-000000000005",
+      "name": "Respond validation error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Scheduled Slack Messages",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Validate and set schedule time').item.json.email }}"
+            },
+            {
+              "keyName": "scheduledAt",
+              "keyValue": "={{ $('Validate and set schedule time').item.json.scheduledAt }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "b7e1a010-0006-4000-8000-000000000006",
+      "name": "Get scheduled message",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput",
+      "notes": "Looks up email + scheduledAt. alwaysOutputData keeps the IF running when no row exists."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"error\": \"lookup_failed\",\n  \"message\": \"Could not read Scheduled Slack Messages. Create the table and select it on the Data Table nodes.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "b7e1a010-0007-4000-8000-000000000007",
+      "name": "Respond lookup error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "row-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7e1a010-0008-4000-8000-000000000008",
+      "name": "Already messaged?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"status\": \"already_messaged\",\n  \"message\": \"This email was already notified for this scheduled time. Slack was not sent again.\",\n  \"email\": {{ JSON.stringify($('Validate and set schedule time').item.json.email) }},\n  \"scheduledAt\": {{ JSON.stringify($('Validate and set schedule time').item.json.scheduledAt) }},\n  \"recordId\": {{ JSON.stringify($json.id) }}\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b7e1a010-0009-4000-8000-000000000009",
+      "name": "Respond already messaged",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#general"
+        },
+        "messageType": "text",
+        "text": "={{ $('Validate and set schedule time').item.json.message }}",
+        "otherOptions": {}
+      },
+      "id": "b7e1a010-0010-4000-8000-000000000010",
+      "name": "Post Slack notice",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notes": "Select a Slack credential and channel after import. #general is only a placeholder."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"error\": \"upstream_error\",\n  \"message\": \"Slack send failed. The record was not saved, so this request can be retried.\"\n}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "b7e1a010-0011-4000-8000-000000000011",
+      "name": "Respond Slack error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Scheduled Slack Messages",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Validate and set schedule time').item.json.name }}",
+            "email": "={{ $('Validate and set schedule time').item.json.email }}",
+            "number": "={{ $('Validate and set schedule time').item.json.number }}",
+            "scheduledAt": "={{ $('Validate and set schedule time').item.json.scheduledAt }}",
+            "slackMessaged": true,
+            "messagedAt": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "scheduledAt",
+              "displayName": "scheduledAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "slackMessaged",
+              "displayName": "slackMessaged",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "messagedAt",
+              "displayName": "messagedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b7e1a010-0012-4000-8000-000000000012",
+      "name": "Insert scheduled message",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"error\": \"insert_failed\",\n  \"message\": \"Slack was sent, but the record could not be saved. Check the Data Table node.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "b7e1a010-0013-4000-8000-000000000013",
+      "name": "Respond insert error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"status\": \"messaged\",\n  \"name\": {{ JSON.stringify($('Validate and set schedule time').item.json.name) }},\n  \"email\": {{ JSON.stringify($('Validate and set schedule time').item.json.email) }},\n  \"number\": {{ JSON.stringify($('Validate and set schedule time').item.json.number) }},\n  \"scheduledAt\": {{ JSON.stringify($('Validate and set schedule time').item.json.scheduledAt) }},\n  \"usedDefaultTime\": {{ $('Validate and set schedule time').item.json.usedDefaultTime }},\n  \"slackMessaged\": true,\n  \"messagedAt\": {{ JSON.stringify($('Insert scheduled message').item.json.messagedAt || $now.toISO()) }},\n  \"recordId\": {{ JSON.stringify($('Insert scheduled message').item.json.id) }}\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b7e1a010-0014-4000-8000-000000000014",
+      "name": "Respond success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        0
+      ]
+    }
+  ],
+  "pinData": {
+    "Webhook scheduled person": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "Jane Doe",
+            "email": "jane.doe@example.com",
+            "number": "5550100",
+            "scheduledAt": "2026-12-23T15:00:00.000Z"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook scheduled person": {
+      "main": [
+        [
+          {
+            "node": "Validate and set schedule time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and set schedule time": {
+      "main": [
+        [
+          {
+            "node": "Input is valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input is valid?": {
+      "main": [
+        [
+          {
+            "node": "Get scheduled message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond validation error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get scheduled message": {
+      "main": [
+        [
+          {
+            "node": "Already messaged?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond lookup error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already messaged?": {
+      "main": [
+        [
+          {
+            "node": "Respond already messaged",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Slack notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Slack notice": {
+      "main": [
+        [
+          {
+            "node": "Insert scheduled message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Slack error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert scheduled message": {
+      "main": [
+        [
+          {
+            "node": "Respond success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond insert error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

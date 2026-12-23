@@ -1,0 +1,94 @@
+{
+  "name": "Scheduled event Slack notify",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eb7037f2-773a-44b3-ad05-034e51e11992",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        -352
+      ],
+      "id": "c479e1e5-7b8a-42ac-af83-ce2f65d3dd13",
+      "name": "Webhook",
+      "webhookId": "eb7037f2-773a-44b3-ad05-034e51e11992"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read the webhook fields and build the Slack message.\nconst raw = $input.first().json || {};\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nconst name = String(body.name || '').trim();\nconst email = String(body.email || '').trim();\nconst number = String(body.number || '').trim();\nconst eventName = String(body.event_name || 'scheduled event').trim();\n\n// Use schedule_at when it is sent. If no time is provided, use time now.\nconst scheduledAt = body.schedule_at\n  ? new Date(body.schedule_at).toISOString()\n  : new Date().toISOString();\n\nconst message = `${name} is set for ${eventName} on ${scheduledAt}. Email: ${email}. Number: ${number}.`;\n\nreturn [{ json: { message } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -352
+      ],
+      "id": "605b51e0-e8d1-48e4-8138-a1b8deb4bd2a",
+      "name": "Build message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.message } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        -352
+      ],
+      "id": "c70c3d49-5fa4-4b17-b62e-963ed479101f",
+      "name": "Slack"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "name": "John Doe",
+            "email": "john@example.com",
+            "number": "+639171234567",
+            "event_name": "Technical Interview",
+            "schedule_at": "2027-01-05T10:00:00+08:00"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  }
+}

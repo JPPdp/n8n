@@ -1,0 +1,12 @@
+.env
+n8n_data/
+.n8n/
+
+# Production exports that contain live secrets. Keep these local only.
+GHL Slack notifications.json
+NPS Loop (Merged — MessageMedia + polling.com).json
+NPS Survey Sender (Sinch + polling.com).json
+SuiteCRM Opportunities Export (v8 OAuth2).json
+Schedule this work.json
+Customer Assignment Tracker.json
+Sonar Job Created Webhook (3).json
