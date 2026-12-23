@@ -1,0 +1,4742 @@
+{
+  "name": "Customer Assignment Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2c8a2f4c-2812-4145-a7a3-efde05c834d9",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1104,
+        -112
+      ],
+      "id": "918bbe00-a8d4-437a-8097-78e9bff25893",
+      "name": "Webhook",
+      "webhookId": "2c8a2f4c-2812-4145-a7a3-efde05c834d9",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook').item.json.body.messageObject.assignee.name }}",
+              "rightValue": "CSR/Billing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook').item.json.body.messageObject.assignee.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -288,
+        -128
+      ],
+      "id": "b274665c-d684-4d0d-962a-e0047633b34a",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#csr-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook').item.json.body.messageObject.customerName }} to {{ $('Webhook').item.json.body.messageObject.assignee.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -64,
+        -144
+      ],
+      "id": "b5382f23-7835-4eb2-8d19-d5df51c3e9c4",
+      "name": "Group | Activate Slack Notify1",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $json.body.messageObject.assignee.name }}",
+              "rightValue": "New Services - Sales",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $json.body.messageObject.assignee.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        112
+      ],
+      "id": "986c7068-1b0c-4952-bca1-06e4a4cb1904",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#res-sales-updates\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook').item.json.body.messageObject.customerName }} to {{ $('Webhook').item.json.body.messageObject.assignee.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        96
+      ],
+      "id": "ce61ebda-2836-470a-94f7-ae6e067a9909",
+      "name": "Group | Activate Slack Notify",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook').item.json.body.messageObject.assignee.name }}",
+              "rightValue": "Tech Support",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook').item.json.body.messageObject.assignee.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        336
+      ],
+      "id": "fc6e295a-83c2-469a-824e-c8895678b1ae",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#supportops-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook').item.json.body.messageObject.customerName }} to {{ $('Webhook').item.json.body.messageObject.assignee.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        320
+      ],
+      "id": "50fd6a73-518e-4730-b3b6-1b1eeab449b2",
+      "name": "Group | Activate Slack Notify2",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $json.body.messageObject.customerName }}",
+              "rightValue": "Marketing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $json.body.messageObject.assignee.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        256,
+        560
+      ],
+      "id": "94fcfe50-c5ef-46ad-add1-7ad6c1b47e3c",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#marketing\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook').item.json.body.messageObject.customerName }} to Marketing.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        432
+      ],
+      "id": "79b54bdd-62e6-4ec5-ba23-cda425da93b0",
+      "name": "Group | Activate Slack Notify3",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111001",
+              "name": "customerId",
+              "value": "={{ $('Webhook').item.json.body.messageObject.customerId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111002",
+              "name": "customerName",
+              "value": "={{ $('Webhook').item.json.body.messageObject.customerName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111003",
+              "name": "customerEmail",
+              "value": "={{ $('Webhook').item.json.body.messageObject.customerEmail || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111004",
+              "name": "customerPhone",
+              "value": "={{ $('Webhook').item.json.body.messageObject.customerPhone || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111005",
+              "name": "conversationId",
+              "value": "={{ $('Webhook').item.json.body.messageObject.conversationId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111006",
+              "name": "assigneeId",
+              "value": "={{ $json.body.messageObject.conversation.assignee?.id == null ? '' : String($json.body.messageObject.conversation.assignee.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111007",
+              "name": "assigneeName",
+              "value": "={{ $json.body.messageObject.conversation.assignee?.name || 'Unassigned' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111008",
+              "name": "assigneeType",
+              "value": "={{ $json.body.messageObject.conversation.assignee?.type || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111009",
+              "name": "assigneeEmail",
+              "value": "={{ $json.body.messageObject.conversation.assignee?.emailId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111010",
+              "name": "assigneeKey",
+              "value": "={{ [$json.body.messageObject.conversation.assignee?.id ?? 'none', $json.body.messageObject.conversation.assignee?.name || 'Unassigned', $json.body.messageObject.conversation.assignee?.type || 'unknown'].join('|') }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111011",
+              "name": "lastMessageId",
+              "value": "={{ $json.body.messageObject.messageId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111012",
+              "name": "lastEvent",
+              "value": "={{ $json.body.event || $json.query.event || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111013",
+              "name": "channel",
+              "value": "={{ $json.body.messageObject.channel || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111014",
+              "name": "lastSeenAt",
+              "value": "={{ $json.body.messageObject.createdAt || $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        -32
+      ],
+      "id": "cb831d05-993b-461f-a0a6-48f9b5b46f07",
+      "name": "Normalize Record"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "filter-has-customer-id",
+              "leftValue": "={{ $json.customerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        -32
+      ],
+      "id": "7bce0973-4e01-4e30-9e02-c3e91974cb1a",
+      "name": "Has Customer ID"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record').item.json.customerId }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        -32
+      ],
+      "id": "83b6ead3-72f5-4568-818e-95fdf5658384",
+      "name": "Get Unique Customer",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-customer-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        -32
+      ],
+      "id": "75385ccc-ef30-4d6c-840f-92591bba78b8",
+      "name": "Customer Already Exists"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record').item.json.customerId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerName": "={{ $('Normalize Record').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        -144
+      ],
+      "id": "d301193f-5909-4f2e-bc45-851780c751cb",
+      "name": "Update Unique Customer"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerId": "={{ $('Normalize Record').item.json.customerId }}",
+            "customerName": "={{ $('Normalize Record').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        112
+      ],
+      "id": "55c85220-1ef9-46c7-a8e6-dd7f9cb6cdc8",
+      "name": "Insert Unique Customer"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        112
+      ],
+      "id": "164bf866-7250-4e58-a32d-a50ac8709c5d",
+      "name": "Get Assignee Tally",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-tally-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2608,
+        112
+      ],
+      "id": "02e87b89-e496-4d7d-bd68-7211a77bc619",
+      "name": "Tally Row Exists"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeId": "={{ $('Normalize Record').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": "={{ Number($json.uniqueCustomerCount || 0) + 1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        16
+      ],
+      "id": "5386e1da-e5f4-4d9a-8828-be9adb2c3594",
+      "name": "Increment Assignee Tally"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeKey": "={{ $('Normalize Record').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": 1
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        208
+      ],
+      "id": "0ab20b0a-e10d-4bb0-9fac-cf253f119d3c",
+      "name": "Insert Assignee Tally"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bba5286c-a0d3-48c7-89fb-fcb70cc39537",
+              "leftValue": "={{ $json.body.messageObject.assignee.type }}",
+              "rightValue": "U",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "644b21ca-2e73-4b85-bbd8-0e24d8f3762b",
+              "leftValue": "={{ $json.body.messageObject.assignee.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        592
+      ],
+      "id": "64e5caca-4d03-4ec2-974a-bece3cdfd09d",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#pete-test\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook').item.json.body.messageObject.conversation.customerName }} to {{ $('Webhook').item.json.body.messageObject.conversation.assignee.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook').item.json.body.messageObject.conversation.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3168,
+        64
+      ],
+      "id": "66f543ec-3e55-4237-8fa9-ae6bf8706243",
+      "name": "Group | Activate Slack Notify4",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.first()?.json || {};\nconst webhook = $('Webhook1').first().json;\n\nfunction parseTime(value) {\n  if (value === null || value === undefined || value === '') return null;\n  const text = String(value);\n  const fromHttp = DateTime.fromHTTP(text);\n  if (fromHttp.isValid) return fromHttp;\n  const fromIso = DateTime.fromISO(text.replace(' ', 'T'));\n  return fromIso.isValid ? fromIso : null;\n}\n\nconst currentHour = parseTime(webhook.headers.date);\nconst savedHour = parseTime(row.lastSeenAt || row.updatedAt);\n\nif (row.id && currentHour && savedHour && currentHour.hasSame(savedHour, 'hour')) {\n  return [];\n}\n\nreturn [{ json: webhook }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -576,
+        -112
+      ],
+      "id": "b89a93d5-5a22-43e0-baa3-873fe7cde123",
+      "name": "Skip If Same Hour1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $json.body.messageObject.conversation?.customerId ?? $json.body.messageObject.customerId }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        -112
+      ],
+      "id": "76e3d178-6309-4ae4-9206-9cdd92a48ca3",
+      "name": "Get Unique Customer2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerId ?? $('Webhook1').item.json.body.messageObject.customerId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerId": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerId ?? $('Webhook1').item.json.body.messageObject.customerId }}",
+            "customerName": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName ?? '' }}",
+            "customerPhone": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerPhone ?? $('Webhook1').item.json.body.messageObject.customerPhone ?? '' }}",
+            "conversationId": "={{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}",
+            "assigneeName": "={{ ($('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee)?.name || 'Unassigned' }}",
+            "assigneeType": "={{ ($('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee)?.type || 'unknown' }}",
+            "lastSeenAt": "={{ $('Webhook1').item.json.headers.date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        1744
+      ],
+      "id": "99881c7d-2d53-494d-a17d-2e8e95354abe",
+      "name": "Stamp lastSeenAt"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2c8a2f4c-2812-4145-a7a3-efde05c834d9",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1280,
+        1552
+      ],
+      "id": "a81b240d-7cc2-4638-af45-626f6f0d9aff",
+      "name": "Webhook1",
+      "webhookId": "2c8a2f4c-2812-4145-a7a3-efde05c834d9"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "CSR/Billing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook1').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "bb1376d1-eacd-4b4c-9067-f28285804065",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.communicationDirection }}",
+              "rightValue": "RECEIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        1536
+      ],
+      "id": "5a0f9bc4-4858-49cb-87e5-638b82c1b112",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#csr-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName }} to {{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -16,
+        1520
+      ],
+      "id": "11ac99ed-e079-4939-9d48-bd904a95e35b",
+      "name": "Group | Activate Slack Notify5",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "New Services - Sales",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook1').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "3621cd32-dd3c-4a7d-9c09-05c76a8d2711",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.communicationDirection }}",
+              "rightValue": "RECEIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        1728
+      ],
+      "id": "e65ca21a-3b3f-4449-8bfc-b455c954c18e",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#res-sales-updates\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName }} to {{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        1712
+      ],
+      "id": "02515354-281d-445c-b555-80e406b63ecd",
+      "name": "Group | Activate Slack Notify6",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "Tech Support",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook1').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "28b3b0f2-30b6-4ada-9064-f4cb085617c9",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.communicationDirection }}",
+              "rightValue": "RECEIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        1904
+      ],
+      "id": "d1bf3187-6ee1-4948-afa4-98a7718fc2ae",
+      "name": "If8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#supportops-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName }} to {{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        16,
+        1888
+      ],
+      "id": "8806b9ad-f74c-4fea-b99b-27daf3b0d5a2",
+      "name": "Group | Activate Slack Notify7",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "Marketing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook1').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "0b313ac1-1c0c-48fb-8bbe-6517f6e05d0a",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.communicationDirection }}",
+              "rightValue": "RECEIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        2064
+      ],
+      "id": "dd7a62eb-7534-4177-a77a-6ff5baaed6d9",
+      "name": "If9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#marketing\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName }} to Marketing.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        16,
+        2064
+      ],
+      "id": "c40a29f5-e311-44b0-8a1f-a6780eec0f5c",
+      "name": "Group | Activate Slack Notify8",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111001",
+              "name": "customerId",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerId ?? $('Webhook1').item.json.body.messageObject.customerId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111002",
+              "name": "customerName",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111003",
+              "name": "customerEmail",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerEmail ?? $('Webhook1').item.json.body.messageObject.customerEmail ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111004",
+              "name": "customerPhone",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.conversation?.customerPhone ?? $('Webhook1').item.json.body.messageObject.customerPhone ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111005",
+              "name": "conversationId",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111006",
+              "name": "assigneeId",
+              "value": "={{ (() => { const a = $('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee ?? {}; return a.id == null ? '' : String(a.id); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111007",
+              "name": "assigneeName",
+              "value": "={{ ($('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee)?.name || 'Unassigned' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111008",
+              "name": "assigneeType",
+              "value": "={{ ($('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee)?.type || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111009",
+              "name": "assigneeEmail",
+              "value": "={{ ($('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee)?.emailId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111010",
+              "name": "assigneeKey",
+              "value": "={{ (() => { const a = $('Webhook1').item.json.body.messageObject.conversation?.assignee ?? $('Webhook1').item.json.body.messageObject.assignee ?? {}; return [a.id ?? 'none', a.name || 'Unassigned', a.type || 'unknown'].join('|'); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111011",
+              "name": "lastMessageId",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.messageId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111012",
+              "name": "lastEvent",
+              "value": "={{ $('Webhook1').item.json.body.event || $('Webhook1').item.json.query.event || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111013",
+              "name": "channel",
+              "value": "={{ $('Webhook1').item.json.body.messageObject.channel || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111014",
+              "name": "lastSeenAt",
+              "value": "={{ $('Webhook1').item.json.headers.date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1232,
+        1840
+      ],
+      "id": "9bc42936-a91e-48e2-95bc-d75d437621d7",
+      "name": "Normalize Record1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "filter-has-customer-id",
+              "leftValue": "={{ $json.customerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        1840
+      ],
+      "id": "9b8d1ef3-762e-482f-969e-51629fda7500",
+      "name": "Has Customer ID1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record1').item.json.customerId }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1712,
+        1840
+      ],
+      "id": "68165ceb-8150-4b18-9500-f20aea48603c",
+      "name": "Get Unique Customer1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-customer-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        1840
+      ],
+      "id": "de322df8-25b1-46ab-9651-1247417e2f56",
+      "name": "Customer Already Exists1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record1').item.json.customerId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerName": "={{ $('Normalize Record1').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record1').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record1').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record1').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record1').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record1').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record1').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record1').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record1').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record1').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record1').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record1').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record1').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2208,
+        1728
+      ],
+      "id": "3641d784-c7b0-4500-83a4-9dcd04c1dea1",
+      "name": "Update Unique Customer1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerId": "={{ $('Normalize Record1').item.json.customerId }}",
+            "customerName": "={{ $('Normalize Record1').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record1').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record1').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record1').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record1').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record1').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record1').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record1').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record1').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record1').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record1').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record1').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record1').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2208,
+        1984
+      ],
+      "id": "0defd6db-0954-4986-bbb5-97297d802c86",
+      "name": "Insert Unique Customer1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record1').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2448,
+        1984
+      ],
+      "id": "f82b8e50-2cbc-4bd7-bcb2-93d2199cf7d3",
+      "name": "Get Assignee Tally1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-tally-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        1984
+      ],
+      "id": "61b99876-10d7-4447-b1f4-d6897f20ae5d",
+      "name": "Tally Row Exists1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record1').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeId": "={{ $('Normalize Record1').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record1').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record1').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record1').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": "={{ Number($json.uniqueCustomerCount || 0) + 1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2928,
+        1888
+      ],
+      "id": "ee17c99a-d4e5-445e-b603-9eeb260a1816",
+      "name": "Increment Assignee Tally1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeKey": "={{ $('Normalize Record1').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record1').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record1').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record1').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record1').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": 1
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2928,
+        2080
+      ],
+      "id": "bf3bda59-9e13-4dd9-a370-9579ede1b315",
+      "name": "Insert Assignee Tally1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bba5286c-a0d3-48c7-89fb-fcb70cc39537",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook1').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "U",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "644b21ca-2e73-4b85-bbd8-0e24d8f3762b",
+              "leftValue": "={{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        864,
+        2080
+      ],
+      "id": "d982a0ad-97d0-41a9-ad5c-dbbd3e965d0f",
+      "name": "If10"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#pete-test\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"TEST Birdeye text message from {{ $('Webhook1').item.json.body.messageObject.conversation?.customerName ?? $('Webhook1').item.json.body.messageObject.customerName }} to {{ $('Webhook1').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook1').item.json.body.messageObject.assignee?.name }} <@U0APVDJFVJ8>.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook1').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook1').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3248,
+        1936
+      ],
+      "id": "e9e0aee6-6acf-4750-96ce-e347637677c6",
+      "name": "Group | Activate Slack Notify9",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tableRow = $input.first().json || {};\nconst webhook = $('Webhook1').first().json;\n\nfunction parseTime(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (value instanceof Date) {\n    const fromDate = DateTime.fromJSDate(value);\n    return fromDate.isValid ? fromDate.toUTC() : null;\n  }\n  if (typeof value === 'number') {\n    const fromMs = DateTime.fromMillis(value > 9999999999 ? value : value * 1000);\n    return fromMs.isValid ? fromMs.toUTC() : null;\n  }\n  const text = String(value).trim();\n  const fromHttp = DateTime.fromHTTP(text);\n  if (fromHttp.isValid) return fromHttp.toUTC();\n  const fromIso = DateTime.fromISO(text.replace(' ', 'T'));\n  if (fromIso.isValid) return fromIso.toUTC();\n  const fromSql = DateTime.fromSQL(text);\n  return fromSql.isValid ? fromSql.toUTC() : null;\n}\n\nconst saved = parseTime(tableRow.lastSeenAt) || parseTime(tableRow.updatedAt);\nconst current = parseTime(webhook.headers.date);\nconst sameDay = Boolean(saved && current && saved.toFormat('yyyy-LL-dd') === current.toFormat('yyyy-LL-dd'));\n\nreturn [{ json: { sameDay } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        1552
+      ],
+      "id": "9309a987-3124-4529-9b61-4642f4c5497c",
+      "name": "Skip If Same Hour"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $json.body.messageObject.conversation?.customerId ?? $json.body.messageObject.customerId }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1040,
+        1552
+      ],
+      "id": "fcb47a97-946c-4e87-bc2f-879f5322aeb7",
+      "name": "Get Unique Customer3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2c8a2f4c-2812-4145-a7a3-efde05c834d9",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        3488,
+        -240
+      ],
+      "id": "42f0a868-55ba-44ee-9a30-b6f065876b3b",
+      "name": "Webhook2",
+      "webhookId": "2c8a2f4c-2812-4145-a7a3-efde05c834d9",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "CSR/Billing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook2').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4304,
+        -256
+      ],
+      "id": "3436669d-0ad5-446e-8ff8-8f13cfbe67fa",
+      "name": "If11"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#csr-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName }} to {{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4528,
+        -272
+      ],
+      "id": "1ade8aea-2af5-47f2-9833-f18f91b6e748",
+      "name": "Group | Activate Slack Notify10",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "New Services - Sales",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook2').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4448,
+        -16
+      ],
+      "id": "26304bc2-bcf8-4637-a4d9-b1c45e9c7581",
+      "name": "If12"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#res-sales-updates\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName }} to {{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4672,
+        -32
+      ],
+      "id": "3ff1a367-fff9-4c62-82c3-629b55ee0421",
+      "name": "Group | Activate Slack Notify11",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "Tech Support",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook2').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4656,
+        208
+      ],
+      "id": "a2c6b67d-6fef-431e-8472-c6e14fa3332e",
+      "name": "If13"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#supportops-help\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName }} to {{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4880,
+        192
+      ],
+      "id": "5607476f-60c9-4c45-877f-23dc8ce1d5d4",
+      "name": "Group | Activate Slack Notify12",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27172593-c6f0-4ed9-ad40-e9e333913464",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "Marketing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca60dc99-0769-4a4d-bf3d-f5a83dce4e31",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook2').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "T",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4848,
+        432
+      ],
+      "id": "1d9e591c-71a5-47b5-bea5-7e3470e66de4",
+      "name": "If14"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#marketing\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName }} to Marketing.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5072,
+        304
+      ],
+      "id": "8718f2c9-911c-4434-a5ef-2da67158c7d4",
+      "name": "Group | Activate Slack Notify13",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111001",
+              "name": "customerId",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerId ?? $('Webhook2').item.json.body.messageObject.customerId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111002",
+              "name": "customerName",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111003",
+              "name": "customerEmail",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerEmail ?? $('Webhook2').item.json.body.messageObject.customerEmail ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111004",
+              "name": "customerPhone",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerPhone ?? $('Webhook2').item.json.body.messageObject.customerPhone ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111005",
+              "name": "conversationId",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}",
+              "type": "number"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111006",
+              "name": "assigneeId",
+              "value": "={{ (() => { const a = $('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee ?? {}; return a.id == null ? '' : String(a.id); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111007",
+              "name": "assigneeName",
+              "value": "={{ ($('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee)?.name || 'Unassigned' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111008",
+              "name": "assigneeType",
+              "value": "={{ ($('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee)?.type || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111009",
+              "name": "assigneeEmail",
+              "value": "={{ ($('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee)?.emailId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111010",
+              "name": "assigneeKey",
+              "value": "={{ (() => { const a = $('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee ?? {}; return [a.id ?? 'none', a.name || 'Unassigned', a.type || 'unknown'].join('|'); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111011",
+              "name": "lastMessageId",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.messageId || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111012",
+              "name": "lastEvent",
+              "value": "={{ $('Webhook2').item.json.body.event || $('Webhook2').item.json.query.event || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111013",
+              "name": "channel",
+              "value": "={{ $('Webhook2').item.json.body.messageObject.channel || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f1a0c1d0-1b2a-4c3d-8e5f-111111111014",
+              "name": "lastSeenAt",
+              "value": "={{ $('Webhook2').item.json.headers.date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5744,
+        -160
+      ],
+      "id": "7dc96370-19a2-4009-b12c-578978ffef32",
+      "name": "Normalize Record2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "filter-has-customer-id",
+              "leftValue": "={{ $json.customerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        5984,
+        -160
+      ],
+      "id": "2e150302-e1a3-4294-861f-d7800f5e6404",
+      "name": "Has Customer ID2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record2').item.json.customerId }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6224,
+        -160
+      ],
+      "id": "eb1465b0-4207-40c0-a2b0-d9f31a5f76c5",
+      "name": "Get Unique Customer4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-customer-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6464,
+        -160
+      ],
+      "id": "26d89a20-159c-4f41-8d10-a832535307b0",
+      "name": "Customer Already Exists2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ $('Normalize Record2').item.json.customerId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerName": "={{ $('Normalize Record2').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record2').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record2').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record2').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record2').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record2').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record2').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record2').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record2').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record2').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record2').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record2').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record2').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6720,
+        -272
+      ],
+      "id": "9764b637-5349-4835-a948-2419a6946a03",
+      "name": "Update Unique Customer2"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerId": "={{ $('Normalize Record2').item.json.customerId }}",
+            "customerName": "={{ $('Normalize Record2').item.json.customerName }}",
+            "customerEmail": "={{ $('Normalize Record2').item.json.customerEmail }}",
+            "customerPhone": "={{ $('Normalize Record2').item.json.customerPhone }}",
+            "conversationId": "={{ $('Normalize Record2').item.json.conversationId }}",
+            "assigneeKey": "={{ $('Normalize Record2').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record2').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record2').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record2').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record2').item.json.assigneeEmail }}",
+            "lastMessageId": "={{ $('Normalize Record2').item.json.lastMessageId }}",
+            "lastEvent": "={{ $('Normalize Record2').item.json.lastEvent }}",
+            "channel": "={{ $('Normalize Record2').item.json.channel }}",
+            "lastSeenAt": "={{ $('Normalize Record2').item.json.lastSeenAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerEmail",
+              "displayName": "customerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastMessageId",
+              "displayName": "lastMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastEvent",
+              "displayName": "lastEvent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6720,
+        -16
+      ],
+      "id": "864cb9d4-26c3-47db-8991-49d3d60aa988",
+      "name": "Insert Unique Customer2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record2').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6960,
+        -16
+      ],
+      "id": "dc9c3962-c4ac-47bf-a374-fc25e4384f75",
+      "name": "Get Assignee Tally2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if-tally-exists",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7200,
+        -16
+      ],
+      "id": "7e17a077-7882-44cf-8554-4c8b7ec1f891",
+      "name": "Tally Row Exists2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "assigneeKey",
+              "keyValue": "={{ $('Normalize Record2').item.json.assigneeKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeId": "={{ $('Normalize Record2').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record2').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record2').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record2').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": "={{ Number($json.uniqueCustomerCount || 0) + 1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7440,
+        -112
+      ],
+      "id": "3e932783-de99-4517-ab94-a825a26864f1",
+      "name": "Increment Assignee Tally2"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Assignee Tally",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "assigneeKey": "={{ $('Normalize Record2').item.json.assigneeKey }}",
+            "assigneeId": "={{ $('Normalize Record2').item.json.assigneeId }}",
+            "assigneeName": "={{ $('Normalize Record2').item.json.assigneeName }}",
+            "assigneeType": "={{ $('Normalize Record2').item.json.assigneeType }}",
+            "assigneeEmail": "={{ $('Normalize Record2').item.json.assigneeEmail }}",
+            "uniqueCustomerCount": 1
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "assigneeKey",
+              "displayName": "assigneeKey",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assigneeId",
+              "displayName": "assigneeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeEmail",
+              "displayName": "assigneeEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "uniqueCustomerCount",
+              "displayName": "uniqueCustomerCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7440,
+        80
+      ],
+      "id": "2527d67f-769d-428a-a2cf-75b7e7c6f066",
+      "name": "Insert Assignee Tally2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bba5286c-a0d3-48c7-89fb-fcb70cc39537",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.type ?? $('Webhook2').item.json.body.messageObject.assignee?.type }}",
+              "rightValue": "U",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "644b21ca-2e73-4b85-bbd8-0e24d8f3762b",
+              "leftValue": "={{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5488,
+        464
+      ],
+      "id": "0c06b70a-bc8c-443a-af35-98a5f094ae08",
+      "name": "If15"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#pete-test\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from {{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName }} to {{ $('Webhook2').item.json.body.messageObject.conversation?.assignee?.name ?? $('Webhook2').item.json.body.messageObject.assignee?.name }}.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/{{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7760,
+        -64
+      ],
+      "id": "1663731d-bc9c-4655-83f9-097dcd5c3c49",
+      "name": "Group | Activate Slack Notify14",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json || {};\nconst webhook = $('Webhook2').first().json;\nconst isTableRow = raw.customerId != null && raw.body == null;\n\nfunction parseTime(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (value instanceof Date) {\n    const fromDate = DateTime.fromJSDate(value);\n    return fromDate.isValid ? fromDate.toUTC() : null;\n  }\n  if (typeof value === 'number') {\n    const fromMs = DateTime.fromMillis(value > 9999999999 ? value : value * 1000);\n    return fromMs.isValid ? fromMs.toUTC() : null;\n  }\n  const text = String(value).trim();\n  const candidates = [\n    DateTime.fromHTTP(text),\n    DateTime.fromISO(text.replace(' ', 'T')),\n    DateTime.fromSQL(text)\n  ];\n  const match = candidates.find((dt) => dt.isValid);\n  return match ? match.toUTC() : null;\n}\n\nif (!isTableRow) {\n  return [{ json: webhook }];\n}\n\nconst saved = parseTime(raw.lastSeenAt) || parseTime(raw.updatedAt) || parseTime(raw.createdAt);\nconst current = parseTime(webhook.headers && webhook.headers.date) || $now.toUTC();\n\nif (saved) {\n  const sameHour = saved.toFormat('yyyy-LL-dd-HH') === current.toFormat('yyyy-LL-dd-HH');\n  const minutesAgo = Math.abs($now.toUTC().diff(saved, 'minutes').minutes);\n  if (sameHour || minutesAgo < 60) {\n    return [];\n  }\n}\n\nreturn [{ json: webhook }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        -240
+      ],
+      "id": "0432e42e-ffce-4181-b2a6-b2d3ff5618da",
+      "name": "Skip If Same Hour2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ Number($json.body.messageObject.customerId || $json.body.messageObject.conversation?.customerId) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3792,
+        -240
+      ],
+      "id": "876f9b2e-a29f-4c94-a35b-8d8c0138f8c6",
+      "name": "Get Unique Customer5",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Unique Customers",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerId",
+              "keyValue": "={{ Number($('Webhook2').item.json.body.messageObject.customerId || $('Webhook2').item.json.body.messageObject.conversation?.customerId) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerId": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerId ?? $('Webhook2').item.json.body.messageObject.customerId }}",
+            "customerName": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerName ?? $('Webhook2').item.json.body.messageObject.customerName ?? '' }}",
+            "customerPhone": "={{ $('Webhook2').item.json.body.messageObject.conversation?.customerPhone ?? $('Webhook2').item.json.body.messageObject.customerPhone ?? '' }}",
+            "conversationId": "={{ $('Webhook2').item.json.body.messageObject.conversation?.conversationId ?? $('Webhook2').item.json.body.messageObject.conversationId }}",
+            "assigneeName": "={{ ($('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee)?.name || 'Unassigned' }}",
+            "assigneeType": "={{ ($('Webhook2').item.json.body.messageObject.conversation?.assignee ?? $('Webhook2').item.json.body.messageObject.assignee)?.type || 'unknown' }}",
+            "lastSeenAt": "={{ $('Webhook2').item.json.headers.date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeName",
+              "displayName": "assigneeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigneeType",
+              "displayName": "assigneeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5072,
+        -48
+      ],
+      "id": "3d23f5f3-06ed-4267-8b85-6d6998f5d57e",
+      "name": "Stamp lastSeenAt1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6a0086f4-fffb-4dd2-9733-e65c3deff142",
+              "leftValue": "={{ $json.sameDay }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -640,
+        1552
+      ],
+      "id": "8535cf42-70be-40a3-aee7-095c67a26ba2",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "## Birdeye Slack + Unique Customers\n\nWebhook from Birdeye. Slack only for inbound (RECEIVE). One notify per customer per UTC day.\n\n### Flow\n1. Look up Unique Customers by customerId\n2. Same day as lastSeenAt / headers.date? STOP\n3. Else route Slack, then stamp lastSeenAt\n\n### Team Slack (type T)\n\u2022 CSR/Billing \u2192 #csr-help\n\u2022 New Services - Sales \u2192 #res-sales-updates\n\u2022 Tech Support \u2192 #supportops-help\n\u2022 Marketing \u2192 #marketing\n\n### Person (type U)\nNew customer \u2192 insert + tally +1 + #pete-test\nExisting \u2192 update row only (no tally)\n\n### Tables\nUnique Customers = 1 row per customerId\nAssignee Tally = unique customers first assigned to each person\n\nSkip If Same Hour = same DAY check (UTC)",
+        "height": 544,
+        "width": 608
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        1792
+      ],
+      "id": "1b1ff5fc-e6f1-47d6-9247-204ce4daea7b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#pete-test\",\n  \"username\": \"Birdeye | n8n\",\n  \"text\": \"Birdeye text message from to James Patrick Paloyo.\\n<https://app.birdeye.com/dashboard/inboxv2/messages/Test|View conversation>\",\n  \"icon_emoji\": \":birdeye:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7792,
+        336
+      ],
+      "id": "1b614bc2-c91a-4875-bdc2-698e5d1b5c31",
+      "name": "Group | Activate Slack Notify15",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify1": {
+      "main": [
+        []
+      ]
+    },
+    "Group | Activate Slack Notify": {
+      "main": [
+        []
+      ]
+    },
+    "Group | Activate Slack Notify2": {
+      "main": [
+        []
+      ]
+    },
+    "Group | Activate Slack Notify3": {
+      "main": [
+        []
+      ]
+    },
+    "Normalize Record": {
+      "main": [
+        [
+          {
+            "node": "Has Customer ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Customer ID": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer": {
+      "main": [
+        [
+          {
+            "node": "Customer Already Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Already Exists": {
+      "main": [
+        [
+          {
+            "node": "Update Unique Customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Unique Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Unique Customer": {
+      "main": [
+        [
+          {
+            "node": "Get Assignee Tally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Assignee Tally": {
+      "main": [
+        [
+          {
+            "node": "Tally Row Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Row Exists": {
+      "main": [
+        [
+          {
+            "node": "Increment Assignee Tally",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Assignee Tally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Normalize Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Assignee Tally": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Assignee Tally": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer2": {
+      "main": [
+        [
+          {
+            "node": "Skip If Same Hour1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip If Same Hour1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify5": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify6": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If8": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify7": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If9": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify8": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Record1": {
+      "main": [
+        [
+          {
+            "node": "Has Customer ID1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Customer ID1": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer1": {
+      "main": [
+        [
+          {
+            "node": "Customer Already Exists1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Already Exists1": {
+      "main": [
+        [
+          {
+            "node": "Update Unique Customer1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Unique Customer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Unique Customer1": {
+      "main": [
+        [
+          {
+            "node": "Get Assignee Tally1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Assignee Tally1": {
+      "main": [
+        [
+          {
+            "node": "Tally Row Exists1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Row Exists1": {
+      "main": [
+        [
+          {
+            "node": "Increment Assignee Tally1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Assignee Tally1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Assignee Tally1": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Assignee Tally1": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If10": {
+      "main": [
+        [
+          {
+            "node": "Normalize Record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip If Same Hour": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer3": {
+      "main": [
+        [
+          {
+            "node": "Skip If Same Hour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If11": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify10": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If12": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify11",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify11": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If13": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify12",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify12": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If14": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify13",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group | Activate Slack Notify13": {
+      "main": [
+        [
+          {
+            "node": "Stamp lastSeenAt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Record2": {
+      "main": [
+        [
+          {
+            "node": "Has Customer ID2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Customer ID2": {
+      "main": [
+        [
+          {
+            "node": "Get Unique Customer4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer4": {
+      "main": [
+        [
+          {
+            "node": "Customer Already Exists2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Already Exists2": {
+      "main": [
+        [
+          {
+            "node": "Update Unique Customer2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Unique Customer2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Unique Customer2": {
+      "main": [
+        [
+          {
+            "node": "Get Assignee Tally2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Assignee Tally2": {
+      "main": [
+        [
+          {
+            "node": "Tally Row Exists2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Row Exists2": {
+      "main": [
+        [
+          {
+            "node": "Increment Assignee Tally2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Assignee Tally2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Assignee Tally2": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Assignee Tally2": {
+      "main": [
+        [
+          {
+            "node": "Group | Activate Slack Notify14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If15": {
+      "main": [
+        [
+          {
+            "node": "Normalize Record2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip If Same Hour2": {
+      "main": [
+        [
+          {
+            "node": "If11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Unique Customer5": {
+      "main": [
+        [
+          {
+            "node": "Skip If Same Hour2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2f5df2e5-ed7f-4775-beb5-96d045c495d5",
+  "meta": {
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "LjejPtwsRvUhXfGt",
+  "tags": []
+}

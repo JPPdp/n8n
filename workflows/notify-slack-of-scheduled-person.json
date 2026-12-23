@@ -377,25 +377,7 @@
       ]
     }
   ],
-  "pinData": {
-    "Webhook scheduled person": [
-      {
-        "json": {
-          "headers": {
-            "content-type": "application/json"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "name": "Jane Doe",
-            "email": "jane.doe@example.com",
-            "number": "5550100",
-            "scheduledAt": "2026-12-23T15:00:00.000Z"
-          }
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Webhook scheduled person": {
       "main": [

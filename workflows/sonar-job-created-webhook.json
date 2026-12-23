@@ -1,0 +1,1512 @@
+{
+  "name": "Sonar Job Created Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Working one",
+        "height": 80,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -2144
+      ],
+      "id": "3449f80b-cc91-4ad4-b048-4fe45625bef8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst tz = 'America/Denver';\n\nconst escapeHtml = (value) => String(value ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst fmt = (value, options) => {\n  if (!value) return null;\n  const d = new Date(value);\n  if (Number.isNaN(d.getTime())) return null;\n  return d.toLocaleString('en-US', { timeZone: tz, ...options });\n};\n\nconst firstName = escapeHtml((input.to_name || '').split(' ')[0] || 'there');\nconst fromName = escapeHtml(input.from_name || '');\nconst fromEmail = escapeHtml(input.from_email || '');\nconst toName = escapeHtml(input.to_name || '');\nconst toEmail = escapeHtml(input.to_email || '');\n\nconst forwardDate = escapeHtml(fmt(input.triggered_at, {\n  month: 'numeric',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nconst sentDate = escapeHtml(fmt(input.created_at || input.triggered_at, {\n  weekday: 'long',\n  month: 'long',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nlet installDate = 'TBD';\nlet arrivalWindow = '8am-12pm';\n\nif (input.scheduled_datetime) {\n  const scheduled = new Date(input.scheduled_datetime);\n  if (!Number.isNaN(scheduled.getTime())) {\n    installDate = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      month: 'numeric',\n      day: 'numeric',\n      year: '2-digit',\n    });\n\n    const start = scheduled.toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    const lengthMinutes = Number(input.length_in_minutes) || 240;\n    const end = new Date(scheduled.getTime() + lengthMinutes * 60000).toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    arrivalWindow = `${start}-${end}`;\n  }\n}\n\nconst quote = (name, email) => `\"${name || email}\" &lt;${email}&gt;`;\nconst fromLine = quote(fromName, fromEmail);\nconst toLine = quote(toName, toEmail);\n\nconst links = {\n  logo: 'https://infowest.com/wp-content/uploads/InfoWest-Logo-Black.png',\n  billing: 'https://portal.infowest.com',\n  connectPlus: 'https://infowest.com/connectplus/prewired/',\n  wireless: 'https://myinfowest.com/help/',\n  fiber: 'https://infowest.com/fiber-installation-to-your-home/',\n};\n\nconst a = (href, text) => `<a href=\"${href}\" style=\"color: #0066cc; text-decoration: underline;\">${text}</a>`;\n\nconst headerRow = (label, value) => (\n  value ? `<div style=\"margin: 0 0 4px 0;\"><strong>${label}:</strong> ${value}</div>` : ''\n);\n\nconst emailBody = `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; max-width: 640px; line-height: 1.6;\">\n  <img src=\"${links.logo}\" alt=\"InfoWest\" width=\"200\" style=\"display: block; max-width: 200px; height: auto; margin: 0 0 24px 0; border: 0;\" />\n\n  <div style=\"font-size: 13px; color: #666666; margin-bottom: 24px;\">\n    ${headerRow('From', fromLine)}\n    ${headerRow('Sent', sentDate)}\n    ${headerRow('To', toLine)}\n    ${headerRow('Subject', 'Welcome')}\n  </div>\n\n  <h2 style=\"margin: 0 0 16px 0; font-size: 20px; color: #222222; font-weight: bold;\">Welcome to InfoWest &ndash; Installation Scheduled!</h2>\n\n  <p style=\"margin: 0 0 16px 0;\">Hi ${firstName},</p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Thank you for choosing InfoWest! Your internet installation is scheduled for <strong>${escapeHtml(installDate)}</strong>\n    with an arrival window between <strong>${escapeHtml(arrivalWindow)}</strong>.\n    Your technician will send you a text when they are on their way.\n  </p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Our team is committed to getting you connected quickly and smoothly. To help you get started on the right foot,\n    here are a few tips to ensure you get the best possible service from day one:\n  </p>\n\n  <ul style=\"margin: 0 0 16px 0; padding-left: 24px;\">\n    <li style=\"margin-bottom: 12px;\">\n      Curious about how installation works? Click your service type below to learn more:\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 4px;\">${a(links.wireless, 'Wireless or FiberWave')}</li>\n        <li style=\"margin-bottom: 4px;\">${a(links.fiber, 'Fiber')}</li>\n      </ul>\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Manage your billing and account online anytime through our\n      ${a(links.billing, 'Online Billing Portal')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Take control of your home Wi-Fi network with the InfoWest Connect Plus app&mdash;manage connected devices,\n      create guest networks, and more. ${a(links.connectPlus, 'Click here for an easy Connect Plus set-up guide')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Need technical assistance? Our friendly, Mountain West-based support team is available 24/7 at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext 2</a>.\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 8px;\">\n          Prefer to visit in person? You&rsquo;re always welcome at any of our local offices:\n          <ul style=\"margin-top: 8px; padding-left: 20px; list-style-type: square;\">\n            <li style=\"margin-bottom: 8px;\">\n              <strong>St. George Office</strong><br />\n              435 E Tabernacle St, St. George, UT 84770\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Cedar City Office</strong><br />\n              360 W 200 N, Cedar City, UT 84720\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Richfield Office</strong><br />\n              136 N Main St, Richfield, UT 84701\n            </li>\n          </ul>\n        </li>\n      </ul>\n    </li>\n  </ul>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    We&rsquo;re excited for the opportunity to provide you with fast, reliable internet service&mdash;\n    <em>The Ultimate Internet Experience</em> with no contracts, no hidden fees, and consistent, affordable pricing.\n    Let us know if we can be of any assistance!\n  </p>\n\n  <p style=\"margin: 24px 0 0 0;\">\n    Thank you,<br />\n    ${fromName}\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    ...input,\n    email_subject: 'Fw: Welcome',\n    email_body: emailBody,\n    install_date: installDate,\n    arrival_window: arrivalWindow,\n  },\n}];"
+      },
+      "id": "3aa9d6c3-bb64-43a7-ae7f-886d3985f6dd",
+      "name": "Build Email Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "job-created",
+        "options": {}
+      },
+      "id": "2933f36d-8c1e-4c62-8963-be4606e10dbd",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        -2160
+      ],
+      "webhookId": "job-created"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-event-job-updated",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "job.updated",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-event-job-created",
+              "leftValue": "={{ $json.body.current.scheduled_datetime }}",
+              "rightValue": "=false",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "025c2c5a-d226-4d8b-b830-e652a645a7dc",
+      "name": "IF job.created1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_JOB_TYPE_IDS = new Set([\n  //1, 3, 4, 5, 19, 23, 24, 81, 84, 85, 86, 87, 100, 101, 103, 104, 112, 123, 135, 171, 217,\n  1,2,3,\n]);\n\nconst webhook = $input.first().json;\nconst job = webhook.body.current;\n\nif (!ALLOWED_JOB_TYPE_IDS.has(job.job_type_id)) return [];\n\nreturn [\n  {\n    json: {\n      job_id: job.id,\n      ticket_id: job.ticket_id,\n      job_type_id: job.job_type_id,\n      created_by_user_id: job.created_by_user_id,\n      jobbable_id: job.jobbable_id,\n      jobbable_type: job.jobbable_type,\n      length_in_minutes: job.length_in_minutes,\n      scheduled_datetime: job.scheduled_datetime ?? null,\n      created_at: job.created_at ?? null,\n      triggered_at: webhook.body.triggered_at,\n      event: webhook.body.event,\n    },\n  },\n];"
+      },
+      "id": "b13dbda2-7f84-4a4e-a0e6-2a06eaa8ea45",
+      "name": "Match Rules1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-job-id",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c246fe3d-4f21-4324-90ea-d5df310eacb4",
+      "name": "IF rule matched1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (input.jobbable_type !== 'Account' || !input.jobbable_id || !input.created_by_user_id) {\n  return [];\n}\n\n// client: jobbable_id is an Account id\n// sender: created_by_user_id is a User id (NOT an account id)\nconst query = `query JobEmails($clientAccountId: Int64Bit!, $senderUserId: Int64Bit!) {\n  client: accounts(id: $clientAccountId) {\n    entities {\n      id\n      name\n      contacts(primary: true) {\n        entities {\n          id\n          email_address\n          name\n        }\n      }\n    }\n  }\n  sender: users(id: $senderUserId) {\n    entities {\n      id\n      name\n      email_address\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...input,\n    graphql_body: {\n      query,\n      variables: {\n        clientAccountId: input.jobbable_id,\n        senderUserId: input.created_by_user_id,\n      },\n    },\n  },\n}];"
+      },
+      "id": "3f81c567-9bfe-41ca-becf-0a11067c7116",
+      "name": "Build Account Query1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const routing = $('Match Rules1').first().json;\nconst gql = $input.first().json;\nconst data = gql?.data ?? {};\n\nconst ALLOWED_SENDERS = new Set([\n  'user@example.com',\n  'user@example.com',\n  'user@example.com',\n  'user@example.com',\n  'user@example.com'\n].map((email) => email.toLowerCase()));\n\nconst clientAccount = data.client?.entities?.[0] ?? null;\nconst senderUser = data.sender?.entities?.[0] ?? null;\nconst clientContact = clientAccount?.contacts?.entities?.[0] ?? null;\n\nconst senderEmail = senderUser?.email_address?.trim().toLowerCase() ?? '';\n\nif (!clientContact?.email_address || !senderEmail) return [];\nif (!ALLOWED_SENDERS.has(senderEmail)) return [];\n\nreturn [{\n  json: {\n    ...routing,\n    to_email: clientContact.email_address,\n    to_name: clientContact.name ?? null,\n    from_email: senderUser.email_address,\n    from_name: senderUser.name ?? null,\n    recipient_source: 'primary_contact',\n    sender_source: 'user',\n    account_name: clientAccount.name ?? null,\n    account_id_resolved: clientAccount.id ?? null,\n    sender_user_name: senderUser.name ?? null,\n    sender_user_id: senderUser.id ?? null,\n  },\n}];"
+      },
+      "id": "1b729851-a9d9-455b-b239-0866fdcdb148",
+      "name": "Pick Emails2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -1152
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from_email }}",
+        "toEmail": "={{ $json.to_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "html": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "87135020-74e9-4a14-b906-947d365de5b8",
+      "name": "Send Email1",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        -1152
+      ],
+      "webhookId": "d13b61f9-40d7-411f-a61d-d48c07e36036",
+      "credentials": {
+        "smtp": {
+          "id": "ag1s1MtoUMsqykMG",
+          "name": "SMTP account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest-dev.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        -1152
+      ],
+      "id": "7c9f2df7-1d8e-47e9-94be-1d237c7ff6fe",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routing = $('Match Rules').first().json;\nconst gql = $input.first().json;\nconst data = gql?.data ?? {};\n\nconst parseLogPayload = (value) => {\n  if (!value) return null;\n  if (typeof value === 'object') return value;\n  try {\n    return JSON.parse(value);\n  } catch {\n    return null;\n  }\n};\n\nconst isFirstScheduleLog = (log) => {\n  const previous = parseLogPayload(log.previous);\n  const current = parseLogPayload(log.current);\n  if (!current?.scheduled_datetime) return false;\n  return !previous?.scheduled_datetime;\n};\n\nconst logs = data.jobLogs?.entities ?? [];\nconst assignmentLog = logs.find(isFirstScheduleLog) ?? null;\nconst assignerUserId = assignmentLog?.user_id ?? routing.created_by_user_id;\nconst senderSource = assignmentLog?.user_id ? 'assignment_log' : 'created_by_fallback';\n\nconst query = `query AssignerUser($senderUserId: Int64Bit!) {\n  sender: users(id: $senderUserId) {\n    entities {\n      id\n      name\n      email_address\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...routing,\n    gql_client: data.client,\n    assignment_log_id: assignmentLog?.id ?? null,\n    sender_source: senderSource,\n    assigner_user_id: assignerUserId,\n    graphql_body: {\n      query,\n      variables: {\n        senderUserId: assignerUserId,\n      },\n    },\n  },\n}];"
+      },
+      "id": "450ee41b-ca6c-404e-88cb-b06369e8383b",
+      "name": "Resolve Assigner1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest-dev.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        -1312
+      ],
+      "id": "ed9608ee-e361-488f-9a54-6ea76af9daad",
+      "name": "HTTP Request Sender1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst tz = 'America/Denver';\n\nconst escapeHtml = (value) => String(value ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst fmt = (value, options) => {\n  if (!value) return null;\n  const d = new Date(value);\n  if (Number.isNaN(d.getTime())) return null;\n  return d.toLocaleString('en-US', { timeZone: tz, ...options });\n};\n\nconst firstName = escapeHtml((input.to_name || '').split(' ')[0] || 'there');\nconst fromName = escapeHtml(input.from_name || '');\nconst fromEmail = escapeHtml(input.from_email || '');\nconst toName = escapeHtml(input.to_name || '');\nconst toEmail = escapeHtml(input.to_email || '');\n\nconst forwardDate = escapeHtml(fmt(input.triggered_at, {\n  month: 'numeric',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nconst sentDate = escapeHtml(fmt(input.created_at || input.triggered_at, {\n  weekday: 'long',\n  month: 'long',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nlet installDate = 'TBD';\nlet arrivalWindow = '8am-12pm';\n\nif (input.scheduled_datetime) {\n  const scheduled = new Date(input.scheduled_datetime);\n  if (!Number.isNaN(scheduled.getTime())) {\n    installDate = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      month: 'numeric',\n      day: 'numeric',\n      year: '2-digit',\n    });\n\n    const start = scheduled.toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    const lengthMinutes = Number(input.length_in_minutes) || 240;\n    const end = new Date(scheduled.getTime() + lengthMinutes * 60000).toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    arrivalWindow = `${start}-${end}`;\n  }\n}\n\nconst quote = (name, email) => `\"${name || email}\" &lt;${email}&gt;`;\nconst fromLine = quote(fromName, fromEmail);\nconst toLine = quote(toName, toEmail);\n\nconst links = {\n  logo: 'https://infowest.com/wp-content/uploads/InfoWest-Logo-Black.png',\n  billing: 'https://portal.infowest.com',\n  connectPlus: 'https://infowest.com/connectplus/prewired/',\n  wireless: 'https://myinfowest.com/help/',\n  fiber: 'https://infowest.com/fiber-installation-to-your-home/',\n};\n\nconst a = (href, text) => `<a href=\"${href}\" style=\"color: #0066cc; text-decoration: underline;\">${text}</a>`;\n\nconst headerRow = (label, value) => (\n  value ? `<div style=\"margin: 0 0 4px 0;\"><strong>${label}:</strong> ${value}</div>` : ''\n);\n\nconst emailBody = `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; max-width: 640px; line-height: 1.6;\">\n  <img src=\"${links.logo}\" alt=\"InfoWest\" width=\"200\" style=\"display: block; max-width: 200px; height: auto; margin: 0 0 24px 0; border: 0;\" />\n\n  <div style=\"font-size: 13px; color: #666666; margin-bottom: 24px;\">\n    ${headerRow('From', fromLine)}\n    ${headerRow('Sent', sentDate)}\n    ${headerRow('To', toLine)}\n    ${headerRow('Subject', 'Welcome')}\n  </div>\n\n  <h2 style=\"margin: 0 0 16px 0; font-size: 20px; color: #222222; font-weight: bold;\">Welcome to InfoWest &ndash; Installation Scheduled!</h2>\n\n  <p style=\"margin: 0 0 16px 0;\">Hi ${firstName},</p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Thank you for choosing InfoWest! Your internet installation is scheduled for <strong>${escapeHtml(installDate)}</strong>\n    with an arrival window between <strong>${escapeHtml(arrivalWindow)}</strong>.\n    Your technician will send you a text when they are on their way.\n  </p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Our team is committed to getting you connected quickly and smoothly. To help you get started on the right foot,\n    here are a few tips to ensure you get the best possible service from day one:\n  </p>\n\n  <ul style=\"margin: 0 0 16px 0; padding-left: 24px;\">\n    <li style=\"margin-bottom: 12px;\">\n      Curious about how installation works? Click your service type below to learn more:\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 4px;\">${a(links.wireless, 'Wireless or FiberWave')}</li>\n        <li style=\"margin-bottom: 4px;\">${a(links.fiber, 'Fiber')}</li>\n      </ul>\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Manage your billing and account online anytime through our\n      ${a(links.billing, 'Online Billing Portal')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Take control of your home Wi-Fi network with the InfoWest Connect Plus app&mdash;manage connected devices,\n      create guest networks, and more. ${a(links.connectPlus, 'Click here for an easy Connect Plus set-up guide')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Need technical assistance? Our friendly, Mountain West-based support team is available 24/7 at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext 2</a>.\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 8px;\">\n          Prefer to visit in person? You&rsquo;re always welcome at any of our local offices:\n          <ul style=\"margin-top: 8px; padding-left: 20px; list-style-type: square;\">\n            <li style=\"margin-bottom: 8px;\">\n              <strong>St. George Office</strong><br />\n              435 E Tabernacle St, St. George, UT 84770\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Cedar City Office</strong><br />\n              360 W 200 N, Cedar City, UT 84720\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Richfield Office</strong><br />\n              136 N Main St, Richfield, UT 84701\n            </li>\n          </ul>\n        </li>\n      </ul>\n    </li>\n  </ul>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    We&rsquo;re excited for the opportunity to provide you with fast, reliable internet service&mdash;\n    <em>The Ultimate Internet Experience</em> with no contracts, no hidden fees, and consistent, affordable pricing.\n    Let us know if we can be of any assistance!\n  </p>\n\n  <p style=\"margin: 24px 0 0 0;\">\n    Thank you,<br />\n    ${fromName}\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    ...input,\n    email_subject: 'Fw: Welcome',\n    email_body: emailBody,\n    install_date: installDate,\n    arrival_window: arrivalWindow,\n  },\n}];"
+      },
+      "id": "52d842e9-2cb9-4714-8f5e-af05261e44f1",
+      "name": "Build Email Body1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_JOB_TYPE_IDS = new Set([\n  //1, 3, 4, 5, 19, 23, 24, 81, 84, 85, 86, 87, 100, 101, 103, 104, 112, 123, 135, 171, 217,\n  1, 2, 3,\n]);\n\nconst webhook = $input.first().json;\nconst body = webhook.body;\nconst job = body.current;\nconst original = body.original ?? {};\n\nif (!ALLOWED_JOB_TYPE_IDS.has(job.job_type_id)) return [];\n\nconst event = body.event;\nconst wasUnscheduled = !original.scheduled_datetime;\nconst isNowScheduled = !!job.scheduled_datetime;\n\nconst isFirstAssignment =\n  isNowScheduled &&\n  (\n    (event === 'job.updated' && wasUnscheduled) ||\n    (event === 'job.created' && isNowScheduled)\n  );\n\nif (!isFirstAssignment) return [];\n\nreturn [\n  {\n    json: {\n      job_id: job.id,\n      ticket_id: job.ticket_id,\n      job_type_id: job.job_type_id,\n      created_by_user_id: job.created_by_user_id,\n      jobbable_id: job.jobbable_id,\n      jobbable_type: job.jobbable_type,\n      length_in_minutes: job.length_in_minutes,\n      scheduled_datetime: job.scheduled_datetime ?? null,\n      created_at: job.created_at ?? null,\n      triggered_at: body.triggered_at,\n      event,\n    },\n  },\n];"
+      },
+      "id": "b2cb221a-2c9a-4a60-bca1-6a88ecc22339",
+      "name": "Match Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-job-id",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "843e2194-3e0a-41f3-8115-a92764d7f5f3",
+      "name": "IF rule matched",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (input.jobbable_type !== 'Account' || !input.jobbable_id || !input.job_id) {\n  return [];\n}\n\nconst query = `query JobAssignmentEmails($clientAccountId: Int64Bit!, $jobId: Int64Bit!) {\n  client: accounts(id: $clientAccountId) {\n    entities {\n      id\n      name\n      contacts(primary: true) {\n        entities {\n          id\n          email_address\n          name\n        }\n      }\n    }\n  }\n  jobLogs: logs(\n    loggable_id: $jobId\n    loggable_type: Job\n    paginator: { page: 1, records_per_page: 25 }\n    sorter: [{ attribute: \"created_at\", direction: DESC }]\n  ) {\n    entities {\n      id\n      user_id\n      created_at\n      previous\n      current\n      message\n      type\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...input,\n    graphql_body: {\n      query,\n      variables: {\n        clientAccountId: input.jobbable_id,\n        jobId: input.job_id,\n      },\n    },\n  },\n}];"
+      },
+      "id": "2c3189bf-ed16-4eec-a6fb-b175780a4520",
+      "name": "Build Account Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const context = $('Resolve Assigner1').first().json;\nconst gql = $input.first().json;\n\nconst ALLOWED_SENDERS = new Set([\n  'user@example.com',\n  'user@example.com',\n  'user@example.com',\n  'user@example.com',\n  'user@example.com',\n].map((email) => email.toLowerCase()));\n\nconst senderUser = gql?.data?.sender?.entities?.[0] ?? null;\nconst clientAccount = context.gql_client?.entities?.[0] ?? null;\nconst clientContact = clientAccount?.contacts?.entities?.[0] ?? null;\nconst senderEmail = senderUser?.email_address?.trim().toLowerCase() ?? '';\n\nif (!clientContact?.email_address || !senderEmail) return [];\nif (!ALLOWED_SENDERS.has(senderEmail)) return [];\n\nreturn [{\n  json: {\n    job_id: context.job_id,\n    ticket_id: context.ticket_id,\n    job_type_id: context.job_type_id,\n    created_by_user_id: context.created_by_user_id,\n    jobbable_id: context.jobbable_id,\n    jobbable_type: context.jobbable_type,\n    length_in_minutes: context.length_in_minutes,\n    scheduled_datetime: context.scheduled_datetime,\n    created_at: context.created_at,\n    triggered_at: context.triggered_at,\n    event: context.event,\n    to_email: clientContact.email_address,\n    to_name: clientContact.name ?? null,\n    from_email: senderUser.email_address,\n    from_name: senderUser.name ?? null,\n    recipient_source: 'primary_contact',\n    sender_source: context.sender_source,\n    assigner_user_id: context.assigner_user_id,\n    assignment_log_id: context.assignment_log_id,\n    account_name: clientAccount.name ?? null,\n    account_id_resolved: clientAccount.id ?? null,\n    sender_user_name: senderUser.name ?? null,\n    sender_user_id: senderUser.id ?? null,\n  },\n}];"
+      },
+      "id": "2021124e-f869-401f-a507-400010d92c21",
+      "name": "Pick Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from_email }}",
+        "toEmail": "={{ $json.to_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "html": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "dfaca7dc-9803-489b-92eb-1e44abae6764",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        -1312
+      ],
+      "webhookId": "d13b61f9-40d7-411f-a61d-d48c07e36036",
+      "credentials": {
+        "smtp": {
+          "id": "ag1s1MtoUMsqykMG",
+          "name": "SMTP account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest-dev.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        -1312
+      ],
+      "id": "db6fbfa2-903a-4d35-9fee-9fb440b355ec",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-event-job-updated",
+              "leftValue": "={{ ['job.updated', 'job.created'].includes($json.body.event) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-event-job-created",
+              "leftValue": "={{ $json.body.current.scheduled_datetime }}",
+              "rightValue": "=false",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "97cbffe7-090a-4fe4-aca0-1e63e8b88748",
+      "name": "IF job.created2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_JOB_TYPE_IDS = new Set([\n  //1, 3, 4, 5, 19, 23, 24,37, 81, 84, 85, 86, 87, 100, 101, 103, 104, 112, 123, 135, 171, 217,//Prod\n  37,\n  //1, 2, 3, Test\n]);\n\nconst webhook = $input.first().json;\nconst body = webhook.body;\nconst job = body.current;\nconst original = body.original ?? {};\n\nif (!ALLOWED_JOB_TYPE_IDS.has(job.job_type_id)) return [];\n\nconst event = body.event;\nconst wasUnscheduled = !original.scheduled_datetime;\nconst isNowScheduled = !!job.scheduled_datetime;\n\nconst isFirstAssignment =\n  isNowScheduled &&\n  (\n    (event === 'job.updated' && wasUnscheduled) ||\n    (event === 'job.created' && isNowScheduled)\n  );\n\nif (!isFirstAssignment) return [];\n\nreturn [\n  {\n    json: {\n      job_id: job.id,\n      ticket_id: job.ticket_id,\n      job_type_id: job.job_type_id,\n      created_by_user_id: job.created_by_user_id,\n      jobbable_id: job.jobbable_id,\n      jobbable_type: job.jobbable_type,\n      length_in_minutes: job.length_in_minutes,\n      scheduled_datetime: job.scheduled_datetime ?? null,\n      created_at: job.created_at ?? null,\n      triggered_at: body.triggered_at,\n      event,\n    },\n  },\n];"
+      },
+      "id": "eaa64d20-e042-4137-89aa-30ca97e77077",
+      "name": "Match Rules2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-job-id",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2e2fd5d8-742b-4473-a66f-3ed63bba5be5",
+      "name": "IF rule matched2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (input.jobbable_type !== 'Account' || !input.jobbable_id || !input.job_id) {\n  return [];\n}\n\nconst ASSIGNER_CUSTOM_FIELD_ID = 105;\n\nconst query = `query JobAssignmentEmails($clientAccountId: Int64Bit!, $assignerFieldId: Int64Bit!) {\n  client: accounts(id: $clientAccountId) {\n    entities {\n      id\n      name\n      contacts(primary: true) {\n        entities {\n          id\n          email_address\n          name\n        }\n      }\n      assigner_field: custom_field_data(custom_field_id: $assignerFieldId) {\n        entities {\n          value\n        }\n      }\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...input,\n    assigner_custom_field_id: ASSIGNER_CUSTOM_FIELD_ID,\n    graphql_body: {\n      query,\n      variables: {\n        clientAccountId: input.jobbable_id,\n        assignerFieldId: ASSIGNER_CUSTOM_FIELD_ID,\n      },\n    },\n  },\n}];"
+      },
+      "id": "0fd2616d-f144-449c-8965-c06da147ee8b",
+      "name": "Build Account Query2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -1872
+      ],
+      "id": "7fda2b11-140f-48c1-8191-69989f967ae1",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routing = $('Match Rules2').first().json;\nconst gql = $input.first().json;\nconst data = gql?.data ?? {};\n\nconst ALLOWED_SENDERS = [\n  { name: 'Heather Paterson', email: 'user@example.com' },\n  { name: 'Kenzie Kennedy', email: 'user@example.com' },\n  { name: 'Kaden Davis', email: 'user@example.com' },\n  { name: 'Pete Larsen', email: 'user@example.com' },\n  { name: 'James Paloyo', email: 'user@example.com' },\n];\n\nconst normalize = (value) => String(value ?? '').trim().toLowerCase();\n\nconst clientAccount = data.client?.entities?.[0] ?? null;\nconst clientContact = clientAccount?.contacts?.entities?.[0] ?? null;\n\nif (!clientAccount) {\n  throw new Error(`No account returned for jobbable_id=${routing.jobbable_id}`);\n}\n\nif (!clientContact?.email_address) {\n  throw new Error(`Account ${clientAccount.id}: primary contact has no email_address`);\n}\n\nconst senderUser = ALLOWED_SENDERS.find(\n  (sender) => normalize(sender.email) === normalize(clientContact.email_address)\n) ?? null;\n\nif (!senderUser) {\n  throw new Error(\n    `Primary contact email \"${clientContact.email_address}\" is not in the allowed sender list ` +\n    `(${ALLOWED_SENDERS.map((s) => s.email).join(', ')})`\n  );\n}\n\nreturn [{\n  json: {\n    ...routing,\n    to_email: clientContact.email_address,\n    to_name: clientContact.name ?? null,\n    from_email: senderUser.email,\n    from_name: senderUser.name,\n    recipient_source: 'primary_contact',\n    sender_source: 'primary_contact_allowlist',\n    account_name: clientAccount.name ?? null,\n    account_id_resolved: clientAccount.id ?? null,\n    sender_user_name: senderUser.name,\n  },\n}];"
+      },
+      "id": "8c4c9a67-b132-4a05-8ed1-73e46716fa82",
+      "name": "Pick Emails1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst tz = 'America/Denver';\n\nconst escapeHtml = (value) => String(value ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst fmt = (value, options) => {\n  if (!value) return null;\n  const d = new Date(value);\n  if (Number.isNaN(d.getTime())) return null;\n  return d.toLocaleString('en-US', { timeZone: tz, ...options });\n};\n\nconst firstName = escapeHtml((input.to_name || '').split(' ')[0] || 'there');\nconst fromName = escapeHtml(input.from_name || '');\nconst fromEmail = escapeHtml(input.from_email || '');\nconst toName = escapeHtml(input.to_name || '');\nconst toEmail = escapeHtml(input.to_email || '');\n\nconst sentDate = escapeHtml(fmt(input.created_at || input.triggered_at, {\n  weekday: 'long',\n  month: 'long',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nlet installDate = 'TBD';\nlet arrivalWindow = '8am-12pm';\n\nif (input.scheduled_datetime) {\n  const scheduled = new Date(input.scheduled_datetime);\n  if (!Number.isNaN(scheduled.getTime())) {\n    installDate = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      month: 'numeric',\n      day: 'numeric',\n      year: '2-digit',\n    });\n\n    const start = scheduled.toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    const lengthMinutes = Number(input.length_in_minutes) || 240;\n    const end = new Date(scheduled.getTime() + lengthMinutes * 60000).toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    arrivalWindow = `${start}-${end}`;\n  }\n}\n\nconst quote = (name, email) => `\"${name || email}\" &lt;${email}&gt;`;\nconst fromLine = quote(fromName, fromEmail);\nconst toLine = quote(toName, toEmail);\n\nconst links = {\n  logo: 'https://infowest.com/wp-content/uploads/InfoWest-Logo-Black.png',\n  billing: 'https://portal.infowest.com',\n  connectPlus: 'https://infowest.com/connectplus/prewired/',\n  wireless: 'https://myinfowest.com/help/',\n  fiber: 'https://infowest.com/fiber-installation-to-your-home/',\n};\n\nconst a = (href, text) => `<a href=\"${href}\" style=\"color: #0066cc; text-decoration: underline;\">${text}</a>`;\n\nconst headerRow = (label, value) => (\n  value ? `<div style=\"margin: 0 0 4px 0;\"><strong>${label}:</strong> ${value}</div>` : ''\n);\nconst fromAddress = fromName && fromEmail\n  ? `${fromName} <${fromEmail}>`\n  : fromEmail;\n\nconst emailBody = `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; max-width: 640px; line-height: 1.6;\">\n  <img src=\"https://images7.bamboohr.com/193281/logos/cropped.jpg?v=40\" alt=\"\" width=\"200\" style=\"display: block; max-width: 200px; height: auto; margin: 0 0 24px 0; border: 0;\" />\n\n  <h2 style=\"margin: 0 0 16px 0; font-size: 20px; color: #222222; font-weight: bold;\">Welcome to InfoWest &ndash; Installation Scheduled!</h2>\n\n  <p style=\"margin: 0 0 16px 0;\">Hi ${firstName},</p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Thank you for choosing InfoWest! Your internet installation is scheduled for <strong>${escapeHtml(installDate)}</strong>\n    with an arrival window between <strong>${escapeHtml(arrivalWindow)}</strong>.\n    Your technician will send you a text when they are on their way.\n  </p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Our team is committed to getting you connected quickly and smoothly. To help you get started on the right foot,\n    here are a few tips to ensure you get the best possible service from day one:\n  </p>\n\n  <ul style=\"margin: 0 0 16px 0; padding-left: 24px;\">\n    <li style=\"margin-bottom: 12px;\">\n      Curious about how installation works? Click your service type below to learn more:\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 4px;\">${a(links.wireless, 'Wireless or FiberWave')}</li>\n        <li style=\"margin-bottom: 4px;\">${a(links.fiber, 'Fiber')}</li>\n      </ul>\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Manage your billing and account online anytime through our\n      ${a(links.billing, 'Online Billing Portal')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Take control of your home Wi-Fi network with the InfoWest Connect Plus app&mdash;manage connected devices,\n      create guest networks, and more. ${a(links.connectPlus, 'Click here for an easy Connect Plus set-up guide')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Need technical assistance? Our friendly, Mountain West-based support team is available 24/7 at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext 2</a>.\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 8px;\">\n          Prefer to visit in person? You&rsquo;re always welcome at any of our local offices:\n          <ul style=\"margin-top: 8px; padding-left: 20px; list-style-type: square;\">\n            <li style=\"margin-bottom: 8px;\">\n              <strong>St. George Office</strong><br />\n              435 E Tabernacle St, St. George, UT 84770\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Cedar City Office</strong><br />\n              360 W 200 N, Cedar City, UT 84720\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Richfield Office</strong><br />\n              136 N Main St, Richfield, UT 84701\n            </li>\n          </ul>\n        </li>\n      </ul>\n    </li>\n  </ul>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    We&rsquo;re excited for the opportunity to provide you with fast, reliable internet service&mdash;\n    <em>The Ultimate Internet Experience</em> with no contracts, no hidden fees, and consistent, affordable pricing.\n    Let us know if we can be of any assistance!\n  </p>\n\n  <p style=\"margin: 24px 0 0 0;\">\n    Thank you,<br />\n    ${fromName}\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    ...input,\n    email_subject: 'Welcome',\n    email_body: emailBody,\n    install_date: installDate,\n    arrival_window: arrivalWindow,\n  },\n}];"
+      },
+      "id": "13432e7c-518b-451c-b921-0e5982eeb2d8",
+      "name": "Build Email Body2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -1872
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ `${$json.from_name} <${$json.from_email}>` }}",
+        "toEmail": "={{ $json.to_email }}, user@example.com",
+        "subject": "={{ $json.email_subject }}",
+        "html": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "9ca02caf-5f59-4744-9852-a6ee58b64be9",
+      "name": "Send Email2",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        -1872
+      ],
+      "webhookId": "d13b61f9-40d7-411f-a61d-d48c07e36036",
+      "credentials": {
+        "smtp": {
+          "id": "ag1s1MtoUMsqykMG",
+          "name": "SMTP account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-pick-ok",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "97f81bce-ba2f-48c4-bc80-91cf94e3aa63",
+      "name": "IF emails ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-event-job-updated",
+              "leftValue": "={{ ['job.updated', 'job.created'].includes($json.body.event) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-event-job-created",
+              "leftValue": "={{ $json.body.current.scheduled_datetime }}",
+              "rightValue": "=false",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "03fe93a6-2801-4a5d-829e-b2c3df1c1a51",
+      "name": "IF job.created3",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_JOB_TYPE_IDS = new Set([\n  //1, 3, 4, 5, 19, 23, 24,37, 81, 84, 85, 86, 87, 100, 101, 103, 104, 112, 123, 135, 171, 217,//Prod\n  37,\n  //1, 2, 3, Test\n]);\n\nconst webhook = $input.first().json;\nconst body = webhook.body;\nconst job = body.current;\nconst original = body.original ?? {};\n\nif (!ALLOWED_JOB_TYPE_IDS.has(job.job_type_id)) return [];\n\nconst event = body.event;\nconst wasUnscheduled = !original.scheduled_datetime;\nconst isNowScheduled = !!job.scheduled_datetime;\n\nconst isFirstAssignment =\n  isNowScheduled &&\n  (\n    (event === 'job.updated' && wasUnscheduled) ||\n    (event === 'job.created' && isNowScheduled)\n  );\n\nif (!isFirstAssignment) return [];\n\nreturn [\n  {\n    json: {\n      job_id: job.id,\n      ticket_id: job.ticket_id,\n      job_type_id: job.job_type_id,\n      created_by_user_id: job.created_by_user_id,\n      jobbable_id: job.jobbable_id,\n      jobbable_type: job.jobbable_type,\n      length_in_minutes: job.length_in_minutes,\n      scheduled_datetime: job.scheduled_datetime ?? null,\n      created_at: job.created_at ?? null,\n      triggered_at: body.triggered_at,\n      event,\n    },\n  },\n];"
+      },
+      "id": "6222dd67-0659-40b6-bf55-198773e0b8a3",
+      "name": "Match Rules3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-job-id",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7982c6a1-4741-4e3e-b757-ee7020be2f7f",
+      "name": "IF rule matched3",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (input.jobbable_type !== 'Account' || !input.jobbable_id || !input.job_id) {\n  return [];\n}\n\nconst ASSIGNER_CUSTOM_FIELD_ID = 105;\n\nconst query = `query JobAssignmentEmails($clientAccountId: Int64Bit!, $assignerFieldId: Int64Bit!) {\n  client: accounts(id: $clientAccountId) {\n    entities {\n      id\n      name\n      contacts(primary: true) {\n        entities {\n          id\n          email_address\n          name\n        }\n      }\n      assigner_field: custom_field_data(custom_field_id: $assignerFieldId) {\n        entities {\n          id\n          custom_field_id\n          value\n        }\n      }\n      all_custom_fields: custom_field_data {\n        entities {\n          custom_field_id\n          value\n        }\n      }\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...input,\n    assigner_custom_field_id: ASSIGNER_CUSTOM_FIELD_ID,\n    graphql_body: {\n      query,\n      variables: {\n        clientAccountId: input.jobbable_id,\n        assignerFieldId: ASSIGNER_CUSTOM_FIELD_ID,\n      },\n    },\n  },\n}];"
+      },
+      "id": "662d507d-607e-4fd1-807c-a969b6408bd4",
+      "name": "Build Account Query3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -1680
+      ],
+      "id": "b7d6c503-174b-4126-88fc-5977a0b4a928",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routing = $('Match Rules3').first().json;\nconst raw = $input.first().json;\n// n8n HTTP Request may put GraphQL payload at root or under .body / .data\nconst gql = raw?.data && (raw.data.client || raw.errors) ? raw : (raw?.body ?? raw);\nconst data = gql?.data ?? {};\nconst gqlErrors = gql?.errors ?? raw?.errors ?? null;\n\nconst ALLOWED_SENDERS = [\n  { name: 'Heather Paterson', email: 'user@example.com' },\n  { name: 'Kenzie Kennedy', email: 'user@example.com' },\n  { name: 'Kaden Davis', email: 'user@example.com' },\n  { name: 'Pete Larsen', email: 'user@example.com' },\n  { name: 'Pete Test', email: 'user@example.com' },\n  { name: 'James Paloyo', email: 'user@example.com' },\n];\n\nconst normalize = (value) => String(value ?? '').trim().toLowerCase();\n\nconst clientAccount = data.client?.entities?.[0] ?? null;\nconst clientContact = clientAccount?.contacts?.entities?.[0] ?? null;\nconst assignerFieldValue = clientAccount?.assigner_field?.entities?.[0]?.value ?? '';\nconst assignerNorm = normalize(assignerFieldValue);\nconst allCustomFields = clientAccount?.all_custom_fields?.entities ?? [];\n\nconst fail = (reason) => [{\n  json: {\n    ...routing,\n    ok: false,\n    skip_reason: reason,\n    assigner_field_value: assignerFieldValue || null,\n    assigner_custom_field_id: 105,\n    all_custom_fields: allCustomFields,\n    account_id_resolved: clientAccount?.id ?? null,\n    account_name: clientAccount?.name ?? null,\n    primary_contact_email: clientContact?.email_address ?? null,\n    graphql_errors: gqlErrors,\n    graphql_keys: Object.keys(raw ?? {}),\n  },\n}];\n\nif (gqlErrors?.length) {\n  return fail(`Sonar GraphQL errors: ${JSON.stringify(gqlErrors)}`);\n}\n\nif (!clientAccount) {\n  return fail(`No account returned for jobbable_id=${routing.jobbable_id}`);\n}\n\nif (!assignerNorm) {\n  return fail(\n    `custom_field_id 105 is empty/missing on account ${clientAccount.id}. ` +\n    `Other fields: ${JSON.stringify(allCustomFields)}`\n  );\n}\n\nconst senderUser = ALLOWED_SENDERS.find((sender) => {\n  const nameNorm = normalize(sender.name);\n  const emailNorm = normalize(sender.email);\n  return (\n    assignerNorm === nameNorm ||\n    assignerNorm === emailNorm ||\n    assignerNorm.includes(nameNorm) ||\n    nameNorm.includes(assignerNorm)\n  );\n}) ?? null;\n\nif (!senderUser) {\n  return fail(\n    `custom_field_id 105 value \"${assignerFieldValue}\" does not match allowed senders. ` +\n    `Other fields: ${JSON.stringify(allCustomFields)}`\n  );\n}\n\nif (!clientContact?.email_address) {\n  return fail(`Account ${clientAccount.id}: primary contact has no email_address`);\n}\n\nreturn [{\n  json: {\n    ...routing,\n    ok: true,\n    skip_reason: null,\n    to_email: clientContact.email_address,\n    to_name: clientContact.name ?? null,\n    from_email: senderUser.email,\n    from_name: senderUser.name,\n    recipient_source: 'primary_contact',\n    sender_source: 'account_custom_field_105',\n    assigner_field_value: assignerFieldValue,\n    assigner_custom_field_id: 105,\n    account_name: clientAccount.name ?? null,\n    account_id_resolved: clientAccount.id ?? null,\n    sender_user_name: senderUser.name,\n  },\n}];"
+      },
+      "id": "acd9d2b0-2f2a-405e-a48d-3890b6614778",
+      "name": "Pick Emails3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -1680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst tz = 'America/Denver';\n\nconst escapeHtml = (value) => String(value ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst fmt = (value, options) => {\n  if (!value) return null;\n  const d = new Date(value);\n  if (Number.isNaN(d.getTime())) return null;\n  return d.toLocaleString('en-US', { timeZone: tz, ...options });\n};\n\nconst firstName = escapeHtml((input.to_name || '').split(' ')[0] || 'there');\nconst fromName = escapeHtml(input.from_name || '');\nconst fromEmail = escapeHtml(input.from_email || '');\nconst toName = escapeHtml(input.to_name || '');\nconst toEmail = escapeHtml(input.to_email || '');\n\nconst sentDate = escapeHtml(fmt(input.created_at || input.triggered_at, {\n  weekday: 'long',\n  month: 'long',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nlet installDate = 'TBD';\nlet arrivalWindow = '8am-12pm';\n\nif (input.scheduled_datetime) {\n  const scheduled = new Date(input.scheduled_datetime);\n  if (!Number.isNaN(scheduled.getTime())) {\n    installDate = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      month: 'numeric',\n      day: 'numeric',\n      year: '2-digit',\n    });\n\n    const start = scheduled.toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    const lengthMinutes = Number(input.length_in_minutes) || 240;\n    const end = new Date(scheduled.getTime() + lengthMinutes * 60000).toLocaleTimeString('en-US', {\n      timeZone: tz,\n      hour: 'numeric',\n      minute: '2-digit',\n      hour12: true,\n    }).replace(':00', '');\n\n    arrivalWindow = `${start}-${end}`;\n  }\n}\n\nconst quote = (name, email) => `\"${name || email}\" &lt;${email}&gt;`;\nconst fromLine = quote(fromName, fromEmail);\nconst toLine = quote(toName, toEmail);\n\nconst links = {\n  logo: 'https://infowest.com/wp-content/uploads/InfoWest-Logo-Black.png',\n  billing: 'https://portal.infowest.com',\n  connectPlus: 'https://infowest.com/connectplus/prewired/',\n  wireless: 'https://myinfowest.com/help/',\n  fiber: 'https://infowest.com/fiber-installation-to-your-home/',\n};\n\nconst a = (href, text) => `<a href=\"${href}\" style=\"color: #0066cc; text-decoration: underline;\">${text}</a>`;\n\nconst headerRow = (label, value) => (\n  value ? `<div style=\"margin: 0 0 4px 0;\"><strong>${label}:</strong> ${value}</div>` : ''\n);\nconst fromAddress = fromName && fromEmail\n  ? `${fromName} <${fromEmail}>`\n  : fromEmail;\n\nconst emailBody = `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; max-width: 640px; line-height: 1.6;\">\n  <img src=\"https://images7.bamboohr.com/193281/logos/cropped.jpg?v=40\" alt=\"\" width=\"200\" style=\"display: block; max-width: 200px; height: auto; margin: 0 0 24px 0; border: 0;\" />\n\n  <h2 style=\"margin: 0 0 16px 0; font-size: 20px; color: #222222; font-weight: bold;\">Welcome to InfoWest &ndash; Installation Scheduled!</h2>\n\n  <p style=\"margin: 0 0 16px 0;\">Hi ${firstName},</p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Thank you for choosing InfoWest! Your internet installation is scheduled for <strong>${escapeHtml(installDate)}</strong>\n    with an arrival window between <strong>${escapeHtml(arrivalWindow)}</strong>.\n    Your technician will send you a text when they are on their way.\n  </p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Our team is committed to getting you connected quickly and smoothly. To help you get started on the right foot,\n    here are a few tips to ensure you get the best possible service from day one:\n  </p>\n\n  <ul style=\"margin: 0 0 16px 0; padding-left: 24px;\">\n    <li style=\"margin-bottom: 12px;\">\n      Curious about how installation works? Click your service type below to learn more:\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 4px;\">${a(links.wireless, 'Wireless or FiberWave')}</li>\n        <li style=\"margin-bottom: 4px;\">${a(links.fiber, 'Fiber')}</li>\n      </ul>\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Manage your billing and account online anytime through our\n      ${a(links.billing, 'Online Billing Portal')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Take control of your home Wi-Fi network with the InfoWest Connect Plus app&mdash;manage connected devices,\n      create guest networks, and more. ${a(links.connectPlus, 'Click here for an easy Connect Plus set-up guide')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Need technical assistance? Our friendly, Mountain West-based support team is available 24/7 at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext 2</a>.\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 8px;\">\n          Prefer to visit in person? You&rsquo;re always welcome at any of our local offices:\n          <ul style=\"margin-top: 8px; padding-left: 20px; list-style-type: square;\">\n            <li style=\"margin-bottom: 8px;\">\n              <strong>St. George Office</strong><br />\n              435 E Tabernacle St, St. George, UT 84770\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Cedar City Office</strong><br />\n              360 W 200 N, Cedar City, UT 84720\n            </li>\n            <li style=\"margin-bottom: 8px;\">\n              <strong>Richfield Office</strong><br />\n              136 N Main St, Richfield, UT 84701\n            </li>\n          </ul>\n        </li>\n      </ul>\n    </li>\n  </ul>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    We&rsquo;re excited for the opportunity to provide you with fast, reliable internet service&mdash;\n    <em>The Ultimate Internet Experience</em> with no contracts, no hidden fees, and consistent, affordable pricing.\n    Let us know if we can be of any assistance!\n  </p>\n\n  <p style=\"margin: 24px 0 0 0;\">\n    Thank you,<br />\n    ${fromName}\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    ...input,\n    email_subject: 'Welcome',\n    email_body: emailBody,\n    install_date: installDate,\n    arrival_window: arrivalWindow,\n  },\n}];"
+      },
+      "id": "09694f67-d73a-4b1a-a5ee-831c29c67a0c",
+      "name": "Build Email Body3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -1696
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from_email }}",
+        "toEmail": "={{ $json.to_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "html": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "4e8bc029-8aad-4bd1-b37b-113214c5688b",
+      "name": "Send Email3",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        -1680
+      ],
+      "webhookId": "d13b61f9-40d7-411f-a61d-d48c07e36036",
+      "credentials": {
+        "smtp": {
+          "id": "ag1s1MtoUMsqykMG",
+          "name": "SMTP account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-event-job-updated",
+              "leftValue": "={{ ['job.updated', 'job.created'].includes($json.body.event) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-event-job-created",
+              "leftValue": "={{ $json.body.current.scheduled_datetime }}",
+              "rightValue": "=false",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f51d9995-9ac5-4daa-a9f5-ea98fdc393d7",
+      "name": "IF job.created",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -1312
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-event-job-updated",
+              "leftValue": "={{ ['job.updated', 'job.created'].includes($json.body.event) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-event-job-created",
+              "leftValue": "={{ $json.body.current.scheduled_datetime }}",
+              "rightValue": "=false",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a396660c-4d18-4dab-a975-ddcea34cad46",
+      "name": "IF job.created4",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_JOB_TYPE_IDS = new Set([\n  1, 3, 4, 5, 19, 23, 24,37, 81, 84, 85, 86, 87, 100, 101, 103, 104, 112, 123, 135, 171, 217,//Prod\n  //37,\n  //1, 2, 3, Test\n]);\n\nconst webhook = $input.first().json;\nconst body = webhook.body;\nconst job = body.current;\nconst original = body.original ?? {};\n\nif (!ALLOWED_JOB_TYPE_IDS.has(job.job_type_id)) return [];\n\nconst event = body.event;\nconst wasUnscheduled = !original.scheduled_datetime;\nconst isNowScheduled = !!job.scheduled_datetime;\n\nconst isFirstAssignment =\n  isNowScheduled &&\n  (\n    (event === 'job.updated' && wasUnscheduled) ||\n    (event === 'job.created' && isNowScheduled)\n  );\n\nif (!isFirstAssignment) return [];\n\nreturn [\n  {\n    json: {\n      job_id: job.id,\n      ticket_id: job.ticket_id,\n      job_type_id: job.job_type_id,\n      created_by_user_id: job.created_by_user_id,\n      jobbable_id: job.jobbable_id,\n      jobbable_type: job.jobbable_type,\n      length_in_minutes: job.length_in_minutes,\n      scheduled_datetime: job.scheduled_datetime ?? null,\n      created_at: job.created_at ?? null,\n      triggered_at: body.triggered_at,\n      event,\n    },\n  },\n];"
+      },
+      "id": "67ca072a-7b6f-47a8-859a-f3223d1fe631",
+      "name": "Match Rules4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-job-id",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "77ec4a04-93c4-4028-a6bd-951bbadf2a52",
+      "name": "IF rule matched4",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (input.jobbable_type !== 'Account' || !input.jobbable_id || !input.job_id) {\n  throw new Error('Job must be linked to an Account with jobbable_id and job_id');\n}\n\n// TO = primary contact on Account (jobbable_id)\n// FROM = \"Sales Person\" account custom field 9 (field 105 does not exist in prod)\nconst SALES_PERSON_CUSTOM_FIELD_ID = 9;\n\nconst query = `query JobAssignmentEmails($clientAccountId: Int64Bit!) {\n  client: accounts(id: $clientAccountId) {\n    entities {\n      id\n      name\n      contacts(primary: true) {\n        entities {\n          id\n          email_address\n          name\n        }\n      }\n      sales_person_field: custom_field_data(custom_field_id: ${SALES_PERSON_CUSTOM_FIELD_ID}) {\n        entities {\n          value\n        }\n      }\n    }\n  }\n}`;\n\nreturn [{\n  json: {\n    ...input,\n    sales_person_custom_field_id: SALES_PERSON_CUSTOM_FIELD_ID,\n    graphql_body: {\n      query,\n      variables: {\n        clientAccountId: input.jobbable_id,\n      },\n    },\n  },\n}];"
+      },
+      "id": "01451c5c-1484-4d4d-b192-8afbe962e1a4",
+      "name": "Build Account Query4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://infowest.sonar.software/api/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.graphql_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -2160
+      ],
+      "id": "ea98fec6-718c-43d8-90c7-9df09531f095",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routing = $('Match Rules4').first().json;\nconst gql = $input.first().json;\nconst data = gql?.data ?? {};\n\nconst ALLOWED_SENDERS = [\n  { name: 'Heather Paterson', email: 'user@example.com', number: '435-272-4343' },\n  { name: 'Kenzie Kennedy', email: 'user@example.com', number: '435-558-3888' },\n  { name: 'Kaden Davis', email: 'user@example.com', number: '435-531-6939' },\n  { name: 'Pete Larsen', email: 'user@example.com', number: '' },\n  { name: 'Scott Laws', email: 'user@example.com', number: '435-272-4442' },\n  { name: 'James Paloyo', email: 'user@example.com', number: '' },\n];\n\nconst normalize = (value) => String(value ?? '').trim().toLowerCase();\n\nconst extractEmail = (value) => {\n  const text = String(value ?? '');\n  const match = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);\n  return match ? normalize(match[0]) : '';\n};\n\nconst clientAccount = data.client?.entities?.[0] ?? null;\nconst clientContact = clientAccount?.contacts?.entities?.[0] ?? null;\nconst salesPersonValue = String(\n  clientAccount?.sales_person_field?.entities?.[0]?.value ?? ''\n).trim();\n\nif (!clientAccount) {\n  throw new Error(`No account returned for jobbable_id=${routing.jobbable_id}`);\n}\n\nif (!clientContact?.email_address) {\n  throw new Error(`Account ${clientAccount.id}: primary contact has no email_address`);\n}\n\n// FROM = Sales Person custom field 9. Do NOT use primary contact or created_by_user_id.\nif (!salesPersonValue) {\n  throw new Error(\n    `Account ${clientAccount.id}: custom field 9 (Sales Person) is empty. ` +\n    `Set it to the sales rep name or email (e.g. \"Kenzie Kennedy\" or user@example.com).`\n  );\n}\n\nconst salesPersonEmail = extractEmail(salesPersonValue);\nconst salesPersonName = normalize(salesPersonValue);\n\nconst senderUser = ALLOWED_SENDERS.find((sender) => {\n  const emailMatch = salesPersonEmail && normalize(sender.email) === salesPersonEmail;\n  const nameMatch = normalize(sender.name) === salesPersonName;\n  return emailMatch || nameMatch;\n}) ?? null;\n\nif (!senderUser) {\n  throw new Error(\n    `Account ${clientAccount.id}: Sales Person field \"${salesPersonValue}\" does not match an allowed sender. ` +\n    `Allowed: ${ALLOWED_SENDERS.map((s) => `${s.name} <${s.email}>`).join(', ')}`\n  );\n}\n\nif (normalize(senderUser.email) === normalize(clientContact.email_address)) {\n  throw new Error(\n    `Refusing to send: From (${senderUser.email}) equals To (${clientContact.email_address}). ` +\n    `Sales Person must be the rep, not the customer contact.`\n  );\n}\n\nreturn [{\n  json: {\n    ...routing,\n    to_email: clientContact.email_address,\n    to_name: clientContact.name ?? null,\n    from_email: senderUser.email,\n    from_name: senderUser.name,\n    from_number: senderUser.number || null,\n    recipient_source: 'primary_contact',\n    sender_source: 'account_custom_field_9_sales_person',\n    sales_person_field_value: salesPersonValue,\n    sales_person_custom_field_id: 9,\n    account_name: clientAccount.name ?? null,\n    account_id_resolved: clientAccount.id ?? null,\n    sender_user_name: senderUser.name,\n  },\n}];"
+      },
+      "id": "ca619d58-86bb-4657-86c9-8218e9869dd3",
+      "name": "Pick Emails4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst tz = 'America/Denver';\n\nconst escapeHtml = (value) => String(value ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst fmt = (value, options) => {\n  if (!value) return null;\n  const d = new Date(value);\n  if (Number.isNaN(d.getTime())) return null;\n  return d.toLocaleString('en-US', { timeZone: tz, ...options });\n};\n\nconst firstName = escapeHtml((input.to_name || '').split(' ')[0] || 'there');\nconst fromName = escapeHtml(input.from_name || '');\nconst fromEmail = escapeHtml(input.from_email || '');\nconst fromNumber = escapeHtml(input.from_number || '');\nconst toName = escapeHtml(input.to_name || '');\nconst toEmail = escapeHtml(input.to_email || '');\n\nconst sentDate = escapeHtml(fmt(input.created_at || input.triggered_at, {\n  weekday: 'long',\n  month: 'long',\n  day: 'numeric',\n  year: 'numeric',\n  hour: 'numeric',\n  minute: '2-digit',\n  hour12: true,\n}) || '');\n\nlet installDate = 'TBD';\nlet installDateShort = 'TBD';\nlet arrivalWindow = 'TBD';\n\nif (input.scheduled_datetime) {\n  const scheduled = new Date(input.scheduled_datetime);\n  if (!Number.isNaN(scheduled.getTime())) {\n    installDate = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      weekday: 'long',\n      month: 'long',\n      day: 'numeric',\n      year: 'numeric',\n    });\n\n    installDateShort = scheduled.toLocaleDateString('en-US', {\n      timeZone: tz,\n      month: 'numeric',\n      day: 'numeric',\n      year: '2-digit',\n    });\n\n    const localHour = Number(\n      new Intl.DateTimeFormat('en-US', {\n        timeZone: tz,\n        hour: 'numeric',\n        hourCycle: 'h23',\n      })\n        .formatToParts(scheduled)\n        .find((part) => part.type === 'hour')?.value\n    );\n\n    arrivalWindow = localHour < 12\n      ? '8:00 AM - 12:00 PM'\n      : '1:00 PM - 5:00 PM';\n  }\n}\n\nconst emailSubject = installDateShort !== 'TBD' && arrivalWindow !== 'TBD'\n  ? `Welcome to Infowest \u2013 Installation ${installDateShort}, ${arrivalWindow}`\n  : 'Welcome \u2013 Installation Scheduled';\n\nconst links = {\n  billing: 'https://portal.infowest.com',\n  connectPlus: 'https://infowest.com/connectplus/prewired/',\n  wireless: 'https://infowest.com/internet/wireless#install-video',\n  fiber: 'https://infowest.com/internet/fiber#install-video',\n};\n\nconst a = (href, text) => `<a href=\"${href}\" style=\"color: #0066cc; text-decoration: underline;\">${text}</a>`;\n\nconst signatureLines = [\n  fromName,\n  fromEmail\n    ? `<a href=\"mailto:${fromEmail}\" style=\"color: #0066cc; text-decoration: underline;\">${fromEmail}</a>`\n    : '',\n  fromNumber\n    ? `<a href=\"tel:${fromNumber.replace(/[^0-9+]/g, '')}\" style=\"color: #0066cc; text-decoration: underline;\">${fromNumber}</a>`\n    : '',\n].filter(Boolean).join('<br />');\n\nconst emailBody = `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; max-width: 640px; line-height: 1.6;\">\n  <img src=\"https://images7.bamboohr.com/193281/logos/cropped.jpg?v=40\" alt=\"\" width=\"200\" style=\"display: block; max-width: 200px; height: auto; margin: 0 0 24px 0; border: 0;\" />\n\n  <h2 style=\"margin: 0 0 16px 0; font-size: 20px; color: #222222; font-weight: bold;\">Welcome to InfoWest &ndash; Installation Scheduled!</h2>\n\n  <p style=\"margin: 0 0 16px 0;\">Hi ${firstName},</p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Thank you for choosing InfoWest! Your internet installation is scheduled for <strong>${escapeHtml(installDate)}</strong>\n    with an arrival window between <strong>${escapeHtml(arrivalWindow)}</strong>.\n    Your technician will send you a text when they are on their way.\n  </p>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    Our team is committed to getting you connected quickly and smoothly. To help you get started on the right foot,\n    here are a few tips to ensure you get the best possible service from day one:\n  </p>\n\n  <ul style=\"margin: 0 0 16px 0; padding-left: 24px;\">\n    <li style=\"margin-bottom: 12px;\">\n      Curious about how installation works? Click your service type below to watch a short video.\n      <ul style=\"margin-top: 8px; padding-left: 20px;\">\n        <li style=\"margin-bottom: 4px;\">${a(links.wireless, 'Wireless or FiberWave')}</li>\n        <li style=\"margin-bottom: 4px;\">${a(links.fiber, 'Fiber')}</li>\n      </ul>\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Manage your billing and account online anytime through our\n      ${a(links.billing, 'Online Billing Portal')}.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Take control of your home Wi-Fi network with the InfoWest Connect Plus app&mdash;manage connected devices,\n      create guest networks, and more. ${a(links.connectPlus, 'Click here for an easy Connect Plus set-up guide')}.\n      <br /><br />\n      Have ExperienceIQ (Parental Controls) or ProtectIQ (Whole-Home Cybersecurity)? Once you&rsquo;ve set up the Connect Plus app,\n      call our Tech Support team at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext. 2</a>\n      to activate your services. Didn&rsquo;t get them? Reply to this email and we can add either service for just $5/month each.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Need technical assistance? Our friendly, Mountain West-based support team is available 24/7 at\n      <a href=\"tel:+14356740165\" style=\"color: #0066cc; text-decoration: underline;\">435-674-0165 ext 2</a>.\n    </li>\n    <li style=\"margin-bottom: 12px;\">\n      Prefer to visit in person? You&rsquo;re always welcome at any of our local offices:\n      <ul style=\"margin-top: 8px; padding-left: 20px; list-style-type: square;\">\n        <li style=\"margin-bottom: 8px;\">\n          <strong>St. George Office</strong><br />\n          435 E Tabernacle St, St. George, UT 84770\n        </li>\n        <li style=\"margin-bottom: 8px;\">\n          <strong>Cedar City Office</strong><br />\n          360 W 200 N, Cedar City, UT 84720\n        </li>\n        <li style=\"margin-bottom: 8px;\">\n          <strong>Richfield Office</strong><br />\n          136 N Main St, Richfield, UT 84701\n        </li>\n      </ul>\n    </li>\n  </ul>\n\n  <p style=\"margin: 0 0 16px 0;\">\n    We&rsquo;re excited for the opportunity to provide you with fast, reliable internet service&mdash;\n    <em>The Ultimate Internet Experience</em> with no contracts, no hidden fees, and consistent, affordable pricing.\n    Let us know if we can be of any assistance!\n  </p>\n\n  <p style=\"margin: 24px 0 0 0;\">\n    Thank you,<br /><br />\n    ${signatureLines}\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    ...input,\n    email_subject: emailSubject,\n    email_body: emailBody,\n    install_date: installDate,\n    install_date_short: installDateShort,\n    arrival_window: arrivalWindow,\n  },\n}];"
+      },
+      "id": "8f158fd6-e6e0-45c4-83ee-b4cd45e4fa3f",
+      "name": "Build Email Body4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -2160
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ `${$json.from_name} <${$json.from_email}>` }}",
+        "toEmail": "={{ $json.to_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "html": "={{ $json.email_body }}",
+        "options": {
+          "appendAttribution": false,
+          "bccEmail": "user@example.com"
+        }
+      },
+      "id": "8b53a010-cd77-4947-8214-3a4daa154b40",
+      "name": "Send Email4",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        -2160
+      ],
+      "webhookId": "d13b61f9-40d7-411f-a61d-d48c07e36036",
+      "credentials": {
+        "smtp": {
+          "id": "8SEswl62gS2BV2f0",
+          "name": "SMTP account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "V1",
+        "height": 80,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -1856
+      ],
+      "id": "3b9a0de1-4bc7-46ed-ae6a-a661292b27ff",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Build Email Body": {
+      "main": [
+        [
+          {
+            "node": "Send Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF job.created4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF job.created1": {
+      "main": [
+        [
+          {
+            "node": "Match Rules1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Rules1": {
+      "main": [
+        [
+          {
+            "node": "IF rule matched1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF rule matched1": {
+      "main": [
+        [
+          {
+            "node": "Build Account Query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Account Query1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Emails2": {
+      "main": [
+        [
+          {
+            "node": "Build Email Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Pick Emails2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Assigner1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Sender1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Sender1": {
+      "main": [
+        [
+          {
+            "node": "Pick Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email Body1": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Rules": {
+      "main": [
+        [
+          {
+            "node": "IF rule matched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF rule matched": {
+      "main": [
+        [
+          {
+            "node": "Build Account Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Account Query": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Emails": {
+      "main": [
+        [
+          {
+            "node": "Build Email Body1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Resolve Assigner1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF job.created2": {
+      "main": [
+        [
+          {
+            "node": "Match Rules2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Rules2": {
+      "main": [
+        [
+          {
+            "node": "IF rule matched2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF rule matched2": {
+      "main": [
+        [
+          {
+            "node": "Build Account Query2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Account Query2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Pick Emails1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Emails1": {
+      "main": [
+        [
+          {
+            "node": "Build Email Body2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email Body2": {
+      "main": [
+        [
+          {
+            "node": "Send Email2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF emails ready": {
+      "main": [
+        [
+          {
+            "node": "Build Email Body3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF job.created3": {
+      "main": [
+        [
+          {
+            "node": "Match Rules3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Rules3": {
+      "main": [
+        [
+          {
+            "node": "IF rule matched3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF rule matched3": {
+      "main": [
+        [
+          {
+            "node": "Build Account Query3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Account Query3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Pick Emails3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Emails3": {
+      "main": [
+        [
+          {
+            "node": "IF emails ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email Body3": {
+      "main": [
+        [
+          {
+            "node": "Send Email3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF job.created": {
+      "main": [
+        [
+          {
+            "node": "Match Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF job.created4": {
+      "main": [
+        [
+          {
+            "node": "Match Rules4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Rules4": {
+      "main": [
+        [
+          {
+            "node": "IF rule matched4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF rule matched4": {
+      "main": [
+        [
+          {
+            "node": "Build Account Query4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Account Query4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Pick Emails4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Emails4": {
+      "main": [
+        [
+          {
+            "node": "Build Email Body4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email Body4": {
+      "main": [
+        [
+          {
+            "node": "Send Email4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email3": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ea133534-4318-4bbd-9050-5a8d6baf9e1f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "gx5drnZVJljfKgtn",
+  "tags": []
+}

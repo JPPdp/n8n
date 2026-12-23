@@ -1,0 +1,424 @@
+{
+  "name": "SuiteCRM Opportunities Export (v8 OAuth2)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suitecrm/oe-v8",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "81d5a52b-f1e5-4f4a-a604-6928b04b44b5",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        768
+      ],
+      "webhookId": "suitecrm-opportunities-export-v8-improved"
+    },
+    {
+      "parameters": {
+        "jsCode": "const expected = 'REPLACE_WITH_API_KEY';\nconst fromHeader = $json.headers && ($json.headers['x-api-key'] || $json.headers['X-API-Key']);\nconst fromQuery = $json.query && $json.query.key;\nconst fromBody = $json.body && ($json.body.apiKey || $json.body.key);\nconst provided = String(fromHeader || fromQuery || fromBody || '').trim();\n\nif (provided !== expected) {\n  throw new Error('Unauthorized: invalid API key');\n}\n\nreturn [{ json: $json }];\n"
+      },
+      "id": "132b1c22-0d6b-4143-be3e-f85e72faa83a",
+      "name": "Code - Validate API Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "pageSize",
+              "value": "={{ Math.min(100, Math.max(1, Number(($json.body && ($json.body.pageSize || $json.body.limit)) ? ($json.body.pageSize || $json.body.limit) : 100))) }}",
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "maxPages",
+              "value": "={{ Number($json.body && $json.body.maxPages ? $json.body.maxPages : 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "a3",
+              "name": "fields",
+              "value": "={{ ($json.body && $json.body.fields) ? $json.body.fields : 'id,name,amount,sales_stage,probability,date_closed,date_modified,date_entered,description' }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "tokenUrl",
+              "value": "https://crm.fiberfasthomes.com/legacy/Api/access_token",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "apiUrl",
+              "value": "https://crm.fiberfasthomes.com/legacy/Api/V8/module/Opportunities",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "clientId",
+              "value": "9a0f6553-0549-3fcf-6e34-69f8b5cb4ab3",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "clientSecret",
+              "value": "REPLACE_WITH_CLIENT_SECRET",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "oauthUsername",
+              "value": "user@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "oauthPassword",
+              "value": "REPLACE_WITH_PASSWORD",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4dbf8043-80c9-413b-8f0d-0bb6975c88cb",
+      "name": "Set - Init",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.tokenUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "password"
+            },
+            {
+              "name": "client_id",
+              "value": "={{ $json.clientId }}"
+            },
+            {
+              "name": "client_secret",
+              "value": "={{ $json.clientSecret }}"
+            },
+            {
+              "name": "username",
+              "value": "={{ $json.oauthUsername }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $json.oauthPassword }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "f9582b0c-862a-43d7-8a94-23c4c80ed4ff",
+      "name": "HTTP Request - Get OAuth Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        720,
+        720
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const init = $('Set - Init').first().json;\nconst tok = $json;\nconst at = tok && tok.access_token;\nif (!at) {\n  throw new Error('OAuth token missing or invalid. Response: ' + JSON.stringify(tok).slice(0, 400));\n}\nreturn [{ json: { ...init, accessToken: String(at) } }];\n"
+      },
+      "id": "a1c6cf91-e4b3-45ca-a5e2-f31d8b040214",
+      "name": "Code - Merge Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.apiUrl }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "page[size]",
+              "value": "={{ $json.pageSize }}"
+            },
+            {
+              "name": "page[number]",
+              "value": "=1"
+            },
+            {
+              "name": "sort",
+              "value": "-date_modified"
+            },
+            {
+              "name": "fields[Opportunities]",
+              "value": "={{ $json.fields }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $json.accessToken }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page[number]",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ (!$response.body.data || $response.body.data.length === 0) || ($response.body.meta && $pageCount >= $response.body.meta['total-pages']) }}",
+              "limitPagesFetched": true,
+              "maxRequests": "={{ $('Code - Merge Token').first().json.maxPages > 0 ? $('Code - Merge Token').first().json.maxPages : 1000 }}",
+              "requestInterval": 100
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "721628e6-923b-48bc-9df1-9444e7dd447c",
+      "name": "HTTP Request - Fetch Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        736,
+        1184
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nfor (const item of $input.all()) {\n  const data = Array.isArray(item.json.data) ? item.json.data : [];\n  for (const record of data) {\n    results.push({\n      json: {\n        id: record.id,\n        type: record.type,\n        ...(record.attributes || {}),\n      },\n    });\n  }\n}\nreturn results;\n"
+      },
+      "id": "0a9c1e06-27cb-4472-be8b-73ff3ccf4642",
+      "name": "Code - Flatten Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "records",
+        "options": {}
+      },
+      "id": "0e9a0b69-d168-4f8b-aed2-0ddca1289963",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const agg = $input.first().json || {};\nconst records = Array.isArray(agg.records) ? agg.records : [];\n\nconst pages = $('HTTP Request - Fetch Opportunities').all();\nconst pageCount = pages.length;\nconst init = $('Set - Init').first().json || {};\nconst pageSize = Number(init.pageSize) || 100;\nconst maxPages = Number(init.maxPages) || 0;\n\nconst lastPage = pages.length ? (pages[pages.length - 1].json || {}) : {};\nconst totalPages = (lastPage.meta && lastPage.meta['total-pages']) || null;\nconst hitCap = maxPages > 0 && pageCount >= maxPages;\nconst hasMore = hitCap && totalPages != null && pageCount < totalPages;\n\nreturn [{\n  json: {\n    ok: true,\n    source: 'suitecrm-v8',\n    module: 'Opportunities',\n    count: records.length,\n    pageCount,\n    nextOffset: pageCount * pageSize,\n    hasMore,\n    records,\n    pipeline_error: null,\n  },\n}];\n"
+      },
+      "id": "ea55bc57-676e-4bea-b351-444150947270",
+      "name": "Code - Build Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "e73bf24a-66e8-4dca-bc46-35c73d92fe56",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1392,
+        1184
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code - Validate API Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Validate API Key": {
+      "main": [
+        [
+          {
+            "node": "Set - Init",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Init": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Get OAuth Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Get OAuth Token": {
+      "main": [
+        [
+          {
+            "node": "Code - Merge Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Merge Token": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Fetch Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Fetch Opportunities": {
+      "main": [
+        [
+          {
+            "node": "Code - Flatten Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Flatten Records": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f847a763-54a3-448e-aad2-35a499981446",
+  "meta": {
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "YXeKZ1meh1eqrPhy",
+  "tags": []
+}

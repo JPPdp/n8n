@@ -1,8 +1,10 @@
 .env
 n8n_data/
 .n8n/
+scripts/sanitize_workflows.py
 
-# Production exports that contain live secrets. Keep these local only.
+# Unsanitized local exports. Public copies live in workflows/.
+/Test.json
 GHL Slack notifications.json
 NPS Loop (Merged — MessageMedia + polling.com).json
 NPS Survey Sender (Sinch + polling.com).json
@@ -10,3 +12,11 @@ SuiteCRM Opportunities Export (v8 OAuth2).json
 Schedule this work.json
 Customer Assignment Tracker.json
 Sonar Job Created Webhook (3).json
+Scheduled event Slack notify.json
+Notify Slack of scheduled person.json
+Basic Webhook (200 OK).json
+Screenshot 2026-12-24 000644.png
+Screenshot 2026-12-24 000652.png
+Screenshot 2026-12-24 000702.png
+Screenshot 2026-12-24 000714.png
+Screenshot 2026-12-24 000728.png

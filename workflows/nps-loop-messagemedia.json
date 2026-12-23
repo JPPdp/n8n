@@ -1,0 +1,1365 @@
+{
+  "name": "NPS Loop (Merged \u2014 MessageMedia + polling.com)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Activate",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "7a1b82b4-8847-4850-af94-2c9d9d4cefe7",
+      "name": "Webhook Activate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -3456,
+        -272
+      ],
+      "webhookId": "nps-activate"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================================================================\n// AUTH + VALIDATE for /activate webhook\n// Returns { ok, status, error_code, error, ...normalized }\n// ===================================================================\n\nconst WEBHOOK_SECRET = 'REPLACE_WITH_WEBHOOK_SECRET';\n\nconst ALLOWED_SENDERS  = ['CONCIERGE', 'INFOWEST', '+18334362311'];\n\nfunction timingSafeEqual(a, b) {\n  a = String(a == null ? '' : a);\n  b = String(b == null ? '' : b);\n  if (a.length !== b.length) {\n    let dummy = 0;\n    for (let i = 0; i < a.length; i++) dummy |= a.charCodeAt(i);\n    return false;\n  }\n  let result = 0;\n  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return result === 0;\n}\n\nconst raw     = $input.first().json || {};\nconst headers = raw.headers || {};\nconst body    = raw.body    || {};\n\nconst provided = headers['x-webhook-secret']\n              || headers['X-Webhook-Secret']\n              || (raw.query && raw.query.secret)\n              || '';\n\nif (!timingSafeEqual(provided, WEBHOOK_SECRET)) {\n  return [{ json: { ok: false, status: 401, error_code: 'unauthorized', error: 'Unauthorized' }}];\n}\n\nconst accountID  = String(body.accountID  || body.account_id || '').trim();\n\n//const phone      = String(body.phone      || body.to         || '').trim();\nlet phone = String(body.phone || body.to || '').trim();\n\nconst first_name = String(body.first_name || body.firstName  || 'there').trim();\nconst sender_id  = String(body.sender_id  || body.from       || '+18334362311').trim();\nconst activation_date_input = body.activation_date || body.activated_at || null;\n\nconst problems = [];\n\nif (!/^[a-zA-Z0-9_\\-]{1,64}$/.test(accountID)) {\n  problems.push('accountID required (alphanumeric, dash, underscore; max 64)');\n}\n// Normalize US/Canada 10-digit or 11-digit numbers to E.164\nif (/^\\d{10}$/.test(phone)) {\n  phone = '+1' + phone;\n} else if (/^1\\d{10}$/.test(phone)) {\n  phone = '+' + phone;\n}\nif (!first_name || first_name.length > 50) {\n  problems.push('first_name invalid (1-50 chars)');\n}\nif (!sender_id || !ALLOWED_SENDERS.includes(sender_id)) {\n  problems.push('sender_id not in allow list');\n} else if (sender_id.startsWith('+')) {\n  if (!/^\\+[1-9]\\d{7,14}$/.test(sender_id)) problems.push('sender_id long code must be E.164');\n} else if (sender_id.length > 11) {\n  problems.push('sender_id alphanumeric max 11 chars');\n}\n\nlet activationDate;\nif (activation_date_input) {\n  activationDate = new Date(activation_date_input);\n  if (isNaN(activationDate.getTime())) problems.push('activation_date is not a valid ISO date');\n} else {\n  activationDate = new Date();\n}\n\nif (problems.length) {\n  return [{ json: { ok: false, status: 400, error_code: 'validation_error', error: problems.join('; ') } }];\n}\n\nconst scheduledFor = new Date(activationDate.getTime() + 30 * 24 * 60 * 60 * 1000);\n\nreturn [{ json: {\n  ok: true,\n  accountID,\n  phone,\n  first_name,\n  sender_id,\n  activation_date: activationDate.toISOString(),\n  scheduled_for:   scheduledFor.toISOString(),\n  received_at:     new Date().toISOString()\n}}];"
+      },
+      "id": "e499c6fc-3b31-4e35-b642-8aa07638025e",
+      "name": "Activate Auth & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3232,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ok-check",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "57651f1e-8d94-4028-a56b-d4592c159a15",
+      "name": "Activate Is Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -3024,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "accountID",
+              "value": "={{ $json.accountID }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "first_name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "sender_id",
+              "value": "={{ $json.sender_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b5",
+              "name": "activation_date",
+              "value": "={{ $json.activation_date }}",
+              "type": "string"
+            },
+            {
+              "id": "b6",
+              "name": "scheduled_for",
+              "value": "={{ $json.scheduled_for }}",
+              "type": "string"
+            },
+            {
+              "id": "b7",
+              "name": "survey_url",
+              "value": "=https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share",
+              "type": "string"
+            },
+            {
+              "id": "b8",
+              "name": "sms_body",
+              "value": "=Hi {{ $json.first_name }}, Let us know how we're doing. Tap to rate your Fiber Internet experience: https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b23c6e81-e7d1-4d11-97d6-8994df0badc5",
+      "name": "Activate Build Survey URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2800,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"accountID\": {{ JSON.stringify($json.accountID) }},\n  \"scheduled_for\": {{ JSON.stringify($json.scheduled_for) }},\n  \"message\": \"NPS survey SMS scheduled for {{ $('Webhook Activate').item.json.body.num_time }} {{ $('Webhook Activate').item.json.body.wait_unit }} after activation\"\n}",
+        "options": {
+          "responseCode": 202,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "5d184a85-b4b2-4a1b-9553-94a030e497cb",
+      "name": "Activate Respond Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2576,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Webhook Activate').item.json.body.num_time }}",
+        "unit": "={{ $('Webhook Activate').item.json.body.wait_unit }}"
+      },
+      "id": "d3f501d6-5cb6-488b-9aa9-ab894a2063c4",
+      "name": "Activate Wait 30 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2176,
+        -400
+      ],
+      "webhookId": "nps-wait-30d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.messagemedia.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic REPLACE_WITH_BASIC_AUTH"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  messages: [{\n    content: $('Activate Respond Accepted').item.json.sms_body,\n    destination_number: $('Activate Respond Accepted').item.json.phone,\n    format: 'SMS',\n    source_number: $('Activate Respond Accepted').item.json.sender_id,\n    metadata: {\n      accountID: String($('Activate Respond Accepted').item.json.accountID),\n      type: 'nps_survey'\n    }\n  }]\n} }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "fd1f58c3-021a-4f06-a5c0-169c36a7deb8",
+      "name": "Activate Send Survey SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1888,
+        -368
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "level",
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "event",
+              "value": "nps_survey_sms_sent",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "message_id",
+              "value": "={{ ($json.body && $json.body.messages && $json.body.messages[0]) ? $json.body.messages[0].message_id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "s5",
+              "name": "accountID",
+              "value": "={{ $json.body.messages[0].metadata.accountID }}",
+              "type": "string"
+            },
+            {
+              "id": "s6",
+              "name": "to",
+              "value": "={{ ($json.body && $json.body.messages && $json.body.messages[0]) ? $json.body.messages[0].destination_number : $('Activate Wait 30 Days').first().json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "s7",
+              "name": "message_status",
+              "value": "={{ ($json.body && $json.body.messages && $json.body.messages[0]) ? $json.body.messages[0].status : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "s8",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "s9",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "768cfd7a-5554-47e9-b535-0a955880edb2",
+      "name": "Activate Log SMS Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"status_code\": {{ $json.status }},\n  \"error_code\": {{ JSON.stringify($json.error_code) }},\n  \"error\": {{ JSON.stringify($json.error) }}\n}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b291d24e-8bb7-4427-a4da-2888313b580b",
+      "name": "Activate Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2800,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "survey-response",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "bceb803c-19a9-42f3-8d4b-88b649a48a02",
+      "name": "Webhook Survey Response",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -3456,
+        544
+      ],
+      "webhookId": "nps-survey-response"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================================================================\n// AUTH + PARSE for polling.com response webhook\n// Defensive payload extraction - polling.com response shapes vary\n// ===================================================================\n\nconst WEBHOOK_SECRET = 'REPLACE_WITH_WEBHOOK_SECRET';\n\nfunction timingSafeEqual(a, b) {\n  a = String(a == null ? '' : a);\n  b = String(b == null ? '' : b);\n  if (a.length !== b.length) {\n    let dummy = 0;\n    for (let i = 0; i < a.length; i++) dummy |= a.charCodeAt(i);\n    return false;\n  }\n  let result = 0;\n  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return result === 0;\n}\n\nfunction pick(...vals) {\n  for (const v of vals) if (v !== undefined && v !== null && v !== '') return v;\n  return null;\n}\n\nconst raw     = $input.first().json || {};\nconst headers = raw.headers || {};\nconst body    = raw.body    || {};\n\nconst provided = headers['x-webhook-secret']\n              || headers['X-Webhook-Secret']\n              || (raw.query && raw.query.secret)\n              || '';\n\nif (!timingSafeEqual(provided, WEBHOOK_SECRET)) {\n  return [{ json: { ok: false, status: 401, error_code: 'unauthorized', error: 'Unauthorized' }}];\n}\n\n// ---- Extract NPS score across known polling.com payload shapes ----\nlet score = pick(\n  body.score,\n  body.nps,\n  body.rating,\n  body.response && body.response.score,\n  body.response && body.response.value,\n  body.response && body.response.nps,\n  body.data && body.data.response && body.data.response.value,\n  body.data && body.data.score\n);\n\nif (score == null && Array.isArray(body.answers)) {\n  for (const a of body.answers) {\n    const v = (a && (a.value !== undefined ? a.value : a.score));\n    const n = Number(v);\n    if (!isNaN(n) && n >= 0 && n <= 10) { score = n; break; }\n  }\n}\nif (score == null && body.fields && typeof body.fields === 'object') {\n  for (const k of Object.keys(body.fields)) {\n    if (/nps|score|rating/i.test(k)) {\n      const n = Number(body.fields[k]);\n      if (!isNaN(n) && n >= 0 && n <= 10) { score = n; break; }\n    }\n  }\n}\n\nscore = Number(score);\nif (isNaN(score) || score < 0 || score > 10) {\n  return [{ json: { ok: false, status: 400, error_code: 'invalid_score', error: 'Could not parse NPS score 0-10 from payload' }}];\n}\n\n// ---- Extract hidden fields ----\nconst hf = body.hidden_fields\n        || body.hiddenFields\n        || body.metadata\n        || body.url_parameters\n        || (body.data && body.data.hidden_fields)\n        || {};\n\nconst accountID  = String(pick(hf.accountID, hf.account_id, body.accountID,  body.account_id)  || '').trim();\nconst phone      = String(pick(hf.phone,     body.phone)                                       || '').trim();\nconst first_name = String(pick(hf.first_name, hf.firstName, body.first_name, body.firstName)   || 'there').trim();\nconst comments   = String(pick(\n  body.comments, body.comment, body.feedback,\n  body.response && body.response.comments,\n  body.response && body.response.comment\n) || '').slice(0, 2000);\n\nconst category = score >= 9 ? 'promoter' : (score >= 7 ? 'passive' : 'detractor');\nconst has_phone = /^\\+[1-9]\\d{7,14}$/.test(phone);\n\nreturn [{ json: {\n  ok: true,\n  score,\n  category,\n  is_promoter: score >= 9,\n  has_phone,\n  accountID:  accountID  || 'unknown',\n  phone,\n  first_name,\n  comments,\n  received_at: new Date().toISOString()\n}}];"
+      },
+      "id": "6646fadb-233d-4051-bb6c-b28bd546165a",
+      "name": "Response Auth & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3248,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ok-check",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9726947d-420a-408f-a447-78cbfaa74361",
+      "name": "Response Is Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -3024,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"received\": true,\n  \"accountID\": {{ JSON.stringify($json.accountID) }},\n  \"category\": {{ JSON.stringify($json.category) }}\n}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ec201440-0c89-49a9-bbb9-ea7ce4f63f6a",
+      "name": "Response Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2800,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"status_code\": {{ $json.status }},\n  \"error_code\": {{ JSON.stringify($json.error_code) }},\n  \"error\": {{ JSON.stringify($json.error) }}\n}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "2014ad64-8668-46cf-9dcb-fcce0ce0a162",
+      "name": "Response Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2800,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "score",
+              "value": "={{ $json.score }}",
+              "type": "number"
+            },
+            {
+              "id": "c2",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "is_promoter",
+              "value": "={{ $json.is_promoter }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c4",
+              "name": "has_phone",
+              "value": "={{ $json.has_phone }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c5",
+              "name": "accountID",
+              "value": "={{ $json.accountID }}",
+              "type": "string"
+            },
+            {
+              "id": "c6",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "c7",
+              "name": "first_name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "c8",
+              "name": "comments",
+              "value": "={{ $json.comments }}",
+              "type": "string"
+            },
+            {
+              "id": "c9",
+              "name": "received_at",
+              "value": "={{ $json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "c10",
+              "name": "review_sms_body",
+              "value": "=Thanks for the great rating, {{ $json.first_name }}! If you have 20 seconds, a Google review really helps us out: https://g.page/r/CeVqbyICvs70EAI/review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7462fef4-09d7-438b-8c7b-bb28f86731a0",
+      "name": "Response Classify",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2576,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sendgrid.com/v3/mail/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SENDGRID_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"personalizations\": [{\n    \"to\": [{\"email\": \"user@example.com\"}]\n  }],\n  \"from\": {\"email\": \"user@example.com\", \"name\": \"Fiber Fast Homes NPS\"},\n  \"subject\": {{ JSON.stringify('NPS ' + $json.category + ' - account ' + $json.accountID + ' - score ' + $json.score) }},\n  \"content\": [\n    {\n      \"type\": \"text/plain\",\n      \"value\": {{ JSON.stringify(\n        'NPS response received\\n\\n' +\n        'Score:        ' + $json.score + '\\n' +\n        'Category:     ' + $json.category + '\\n' +\n        'Account ID:   ' + $json.accountID + '\\n' +\n        'First name:   ' + $json.first_name + '\\n' +\n        'Phone:        ' + ($json.phone || '(not provided)') + '\\n' +\n        'Received at:  ' + $json.received_at + '\\n\\n' +\n        'Comments:\\n' + ($json.comments || '(no comment)')\n      ) }}\n    },\n    {\n      \"type\": \"text/html\",\n      \"value\": {{ JSON.stringify(\n        '<h2>NPS response received</h2>' +\n        '<table cellpadding=\"6\" style=\"border-collapse:collapse;font-family:sans-serif\">' +\n        '<tr><td><b>Score</b></td><td>'    + $json.score + '</td></tr>' +\n        '<tr><td><b>Category</b></td><td>' + $json.category + '</td></tr>' +\n        '<tr><td><b>Account ID</b></td><td>' + $json.accountID + '</td></tr>' +\n        '<tr><td><b>First name</b></td><td>' + $json.first_name + '</td></tr>' +\n        '<tr><td><b>Phone</b></td><td>'    + ($json.phone || '(not provided)') + '</td></tr>' +\n        '<tr><td><b>Received</b></td><td>' + $json.received_at + '</td></tr>' +\n        '</table>' +\n        '<h3>Comments</h3><p>' + ($json.comments ? $json.comments.replace(/</g,'&lt;') : '<i>(no comment)</i>') + '</p>'\n      ) }}\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "144c1636-1c76-4352-ae6d-acc4341b67a1",
+      "name": "Response Email Concierge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2304,
+        336
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "le1",
+              "name": "level",
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "id": "le2",
+              "name": "event",
+              "value": "nps_concierge_email_sent",
+              "type": "string"
+            },
+            {
+              "id": "le3",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "le4",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6cdc8116-5d16-4ee3-bf4a-da964495dfbe",
+      "name": "Response Log Email Sent",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2064,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lef1",
+              "name": "level",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "lef2",
+              "name": "event",
+              "value": "nps_concierge_email_failed",
+              "type": "string"
+            },
+            {
+              "id": "lef3",
+              "name": "upstream_status_code",
+              "value": "={{ $json.statusCode || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "lef4",
+              "name": "upstream_error",
+              "value": "={{ ($json.body && ($json.body.errors || $json.body.message)) || ($json.error && $json.error.message) || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "lef5",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6cdbf8bf-fabb-4994-bc49-68e740c73316",
+      "name": "Response Log Email Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2080,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "promoter-check",
+              "leftValue": "={{ $json.is_promoter }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "phone-check",
+              "leftValue": "={{ $json.has_phone }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7eeeb55c-4e0d-41a0-a97d-0d54aeae80b0",
+      "name": "Response Is Promoter With Phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -2304,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.messagemedia.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic REPLACE_WITH_BASIC_AUTH"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": [\n    {\n      \"content\": {{ JSON.stringify($json.review_sms_body) }},\n      \"destination_number\": {{ JSON.stringify($json.phone) }},\n      \"format\": \"SMS\",\n      \"source_number\": \"+18334362311\",\n      \"metadata\": {\n        \"accountID\": {{ JSON.stringify($json.accountID) }},\n        \"type\": \"nps_review\"\n      }\n    }\n  ]\n}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "e2b5bd61-ff7f-40f4-8132-6398f4876b22",
+      "name": "Response Send Review SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2080,
+        624
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "status-min",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "largerEqual"
+              }
+            },
+            {
+              "id": "status-max",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 299,
+              "operator": {
+                "type": "number",
+                "operation": "smallerEqual"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a2e2d1c5-3136-4ff7-84a6-ccdb1733a296",
+      "name": "Response Is Review SMS 2xx?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1856,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lr1",
+              "name": "level",
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "id": "lr2",
+              "name": "event",
+              "value": "nps_review_sms_sent",
+              "type": "string"
+            },
+            {
+              "id": "lr3",
+              "name": "message_id",
+              "value": "={{ ($json.body && $json.body.messages && $json.body.messages[0]) ? $json.body.messages[0].message_id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "lr4",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "lr5",
+              "name": "accountID",
+              "value": "={{ $('Response Classify').first().json.accountID }}",
+              "type": "string"
+            },
+            {
+              "id": "lr6",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "183b5aac-3b69-477e-b736-0ddf545d869f",
+      "name": "Response Log Review Sent",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1632,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lrf1",
+              "name": "level",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "lrf2",
+              "name": "event",
+              "value": "nps_review_sms_failed",
+              "type": "string"
+            },
+            {
+              "id": "lrf3",
+              "name": "upstream_status_code",
+              "value": "={{ $json.statusCode || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "lrf4",
+              "name": "upstream_error_code",
+              "value": "={{ ($json.body && ($json.body.message || (Array.isArray($json.body.errors) && $json.body.errors[0] && $json.body.errors[0].message))) || ($json.error && $json.error.message) || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "lrf5",
+              "name": "upstream_error_text",
+              "value": "={{ ($json.body && (typeof $json.body === 'string' ? $json.body : JSON.stringify($json.body))) || ($json.error && $json.error.message) || 'no detail' }}",
+              "type": "string"
+            },
+            {
+              "id": "lrf6",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2eecf1ad-9d71-4a67-831b-4d4bcf8e9cba",
+      "name": "Response Log Review SMS Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1632,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "level",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "event",
+              "value": "nps_survey_sms_failed",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "upstream_status_code",
+              "value": "={{ $json.statusCode || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "upstream_error_code",
+              "value": "={{ ($json.body && ($json.body.message || (Array.isArray($json.body.errors) && $json.body.errors[0] && $json.body.errors[0].message))) || ($json.error && $json.error.message) || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "upstream_error_text",
+              "value": "={{ ($json.body && (typeof $json.body === 'string' ? $json.body : JSON.stringify($json.body))) || ($json.error && $json.error.message) || 'no detail' }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d92285c-a64a-45cf-bed0-6f579a37d1b5",
+      "name": "Activate Log SMS Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "\n  NPS LOOP WORKFLOW \u2014 OPERATIONS DOCUMENTATION\n  Fiber Fast Homes | MessageMedia + polling.com\n================================================================================\n\nWorkflow name : NPS Loop (Merged \u2014 MessageMedia + polling.com)\nPurpose       : Delighted-style NPS loop \u2014 survey SMS 30 days after activation,\n                email concierge on every response, Google review SMS for promoters.\n\nLast updated  : May 2026\n\n\n================================================================================\n1. OVERVIEW\n\nThis is ONE n8n workflow with TWO independent webhook branches:\n\n  BRANCH A \u2014 /webhook/activate\n    CRM fires when a customer activates fiber service.\n    Workflow validates input, responds immediately, waits 30 days, then sends\n    an SMS with a polling.com NPS survey link.\n\n  BRANCH B \u2014 /webhook/survey-response\n    polling.com fires when a customer submits the survey.\n    Workflow emails user@example.com with the score and comments.\n    If score is 9 or 10 (promoter) AND phone is present, sends a follow-up SMS\n    with the Google review link.\n\nBoth branches share the same webhook secret: REPLACE_WITH_WEBHOOK_SECRET\n\n\n================================================================================\n2. ARCHITECTURE (ASCII)\n================================================================================\n\n  CRM                          polling.com\n   |                                |\n   | POST /webhook/activate         | POST /webhook/survey-response\n   v                                v\n+---------------------------+  +---------------------------+\n| BRANCH A \u2014 ACTIVATE       |  | BRANCH B \u2014 SURVEY RESPONSE|\n+---------------------------+  +---------------------------+\n| Webhook Activate          |  | Webhook Survey Response   |\n| Activate Auth & Validate  |  | Response Auth & Validate  |\n| Activate Is Valid?        |  | Response Is Valid?        |\n|   no -> Respond Error     |  |   no -> Respond Error     |\n| Activate Build Survey URL |  | Response Respond Success  |\n| Activate Respond Accepted |  | Response Classify         |\n| Activate Wait 30 Days     |  |   +-> Response Email      |\n| Activate Send Survey SMS  |  |   +-> Response Review SMS |\n| Activate Is SMS 2xx?      |  |       (if promoter)       |\n|   -> Log Success/Failure  |  |   -> Log nodes            |\n+---------------------------+  +---------------------------+\n           |                                |\n           v                                v\n    MessageMedia API                  SendGrid + MessageMedia\n\n\n================================================================================\n3. SETUP CHECKLIST (DO ONCE)\n\n[ ] Import nps-merged.json into n8n\n[ ] Open node \"Response Email Concierge\" and set SendGrid API key:\n      Header Authorization: Bearer REPLACE_WITH_SENDGRID_KEY\n      From email must be verified in SendGrid (default: user@example.com)\n[ ] Activate the workflow (toggle ON)\n[ ] Configure polling.com form (see Section 8)\n[ ] Point CRM to POST /webhook/activate with secret header\n[ ] Test both branches with Postman (see Section 9)\n\n\n================================================================================\n4. WEBHOOK ENDPOINTS\n================================================================================\n\nReplace <your-n8n-host> with your actual n8n URL.\n\n  PRODUCTION URLs (workflow must be ACTIVE):\n    Activate:         https://<your-n8n-host>/webhook/activate\n    Survey response:  https://<your-n8n-host>/webhook/survey-response\n\n  TEST URLs (Listen / test mode in n8n):\n    Activate:         https://<your-n8n-host>/webhook-test/activate\n    Survey response:  https://<your-n8n-host>/webhook-test/survey-response\n\n  REQUIRED HEADER (both endpoints):\n    X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\n  ALTERNATIVE (if caller cannot set headers):\n    Append to URL: ?secret=REPLACE_WITH_WEBHOOK_SECRET\n\n\n================================================================================\n5. BRANCH A \u2014 ACTIVATE (CRM -> n8n)\n================================================================================\n\n5.1 REQUEST\n-------------\nMethod : POST\nURL    : https://<your-n8n-host>/webhook/activate\nHeaders:\n  Content-Type: application/json\n  X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\nBody (JSON):\n{\n  \"accountID\":  \"12345\",\n  \"phone\":      \"+14358684390\",\n  \"first_name\": \"Jane\",\n  \"activation_date\": \"2026-05-26T08:00:00.000Z\"\n}\n\nField reference:\n  accountID        REQUIRED  Alphanumeric, dash, underscore. Max 64 chars.\n  phone            REQUIRED  E.164 format with + prefix. Must start with +63 or +1.\n  first_name       Optional  Defaults to \"there\". Max 50 chars.\n  activation_date  Optional  ISO 8601 date. Defaults to now if omitted.\n  sender_id        Optional  Defaults to +18334362311. Allow-list:\n                            CONCIERGE | INFOWEST | +18334362311\n\n5.2 IMMEDIATE RESPONSE (does NOT wait 30 days)\n-----------------------------------------------\nHTTP 202 Accepted\n\n{\n  \"success\": true,\n  \"accountID\": \"12345\",\n  \"scheduled_for\": \"2026-06-25T08:00:00.000Z\",\n  \"message\": \"NPS survey SMS scheduled for 30 days after activation\"\n}\n\nscheduled_for = activation_date + 30 days (or now + 30 days if no date sent).\n\n5.3 WHAT HAPPENS AFTER (background)\n------------------------------------\n1. Execution pauses at \"Activate Wait 30 Days\" (visible under Executions -> Waiting)\n2. After 30 days, n8n resumes and calls MessageMedia API\n3. Customer receives SMS with polling.com survey link\n4. Link includes hidden params: accountID, phone, first_name\n\n5.4 SUCCESSFUL SMS EXAMPLE (MessageMedia response)\n---------------------------------------------------\nHTTP statusCode: 202 (treated as success \u2014 any 200-299 passes)\n\n{\n  \"messages\": [{\n    \"message_id\": \"e6fff141-3337-4ca2-94bf-7e1a59acc935\",\n    \"status\": \"queued\",\n    \"destination_number\": \"+14358684390\",\n    \"source_number\": \"+18334362311\",\n    \"content\": \"Hi Jane, how did we do on your fiber install? Tap to rate...\",\n    \"metadata\": { \"accountID\": \"TEST001\", \"type\": \"nps_survey\" }\n  }]\n}\n\nstatus \"queued\" = accepted by MessageMedia, delivery in progress.\nTrack delivery in MessageMedia portal using message_id.\n\n\n================================================================================\n6. BRANCH B \u2014 SURVEY RESPONSE (polling.com -> n8n)\n================================================================================\n\n6.1 REQUEST\n-------------\nMethod : POST\nURL    : https://<your-n8n-host>/webhook/survey-response\nHeaders:\n  Content-Type: application/json\n  X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\nBody (JSON) \u2014 simulate polling.com webhook:\n{\n  \"score\": 10,\n  \"comments\": \"Best fiber install ever\",\n  \"hidden_fields\": {\n    \"accountID\":  \"TEST001\",\n    \"phone\":      \"+14358684390\",\n    \"first_name\": \"Jane\"\n  }\n}\n\n6.2 IMMEDIATE RESPONSE\n-----------------------\nHTTP 200 OK\n\n{\n  \"success\": true,\n  \"received\": true,\n  \"accountID\": \"TEST001\",\n  \"category\": \"promoter\"\n}\n\n6.3 BACKGROUND PROCESSING (after response sent)\n------------------------------------------------\n1. Email sent to user@example.com (via SendGrid)\n2. NPS category assigned:\n     score 9-10  -> promoter\n     score 7-8   -> passive\n     score 0-6   -> detractor\n3. If promoter AND valid phone in hidden_fields:\n     SMS sent with Google review link:\n     https://g.page/r/CeVqbyICvs70EAI/review\n\n\n================================================================================\n7. CREDENTIALS (INLINED IN WORKFLOW)\n================================================================================\n\n7.1 MESSAGEMEDIA SMS\n---------------------\nAPI URL    : https://api.messagemedia.com/v1/messages\nMethod     : POST\nAuth header: Authorization: Basic REPLACE_WITH_BASIC_AUTH\n             (api_key:api_secret base64 \u2014 from project env file)\n\nHeaders:\n  Accept: application/json\n  Content-Type: application/json\n\nRequest body format:\n{\n  \"messages\": [{\n    \"content\":            \"<message text>\",\n    \"destination_number\": \"+1...\",\n    \"format\":             \"SMS\",\n    \"source_number\":      \"+18334362311\",\n    \"metadata\": {\n      \"accountID\": \"<id>\",\n      \"type\":      \"nps_survey | nps_review\"\n    }\n  }]\n}\n\nDefault source number : +18334362311  (833 436 2311)\nUsed in nodes         : Activate Send Survey SMS, Response Send Review SMS\n\n7.2 WEBHOOK SECRET\n------------------\nValue  : REPLACE_WITH_WEBHOOK_SECRET\nUsed in: Activate Auth & Validate, Response Auth & Validate\nHeader : X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\n7.3 SENDGRID (EMAIL \u2014 REQUIRES MANUAL SETUP)\n---------------------------------------------\nNode   : Response Email Concierge\nTo     : user@example.com\nFrom   : user@example.com (must be verified in SendGrid)\nReplace: Bearer REPLACE_WITH_SENDGRID_KEY\n\n7.4 POLLING.COM SURVEY\n-----------------------\nForm URL : https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share\nGoogle review link (promoters): https://g.page/r/CeVqbyICvs70EAI/review\n\n\n================================================================================\n8. POLLING.COM CONFIGURATION (ONE-TIME)\n================================================================================\n\nForm: e2be72bb-d570-47f0-aa91-131fcebbf078\n\nStep 1 \u2014 Add hidden fields / URL parameters (exact names):\n  accountID\n  phone\n  first_name\n\n  These are pre-filled from the SMS link query string and echoed back in the\n  webhook payload. Without \"phone\", promoter review SMS will be skipped.\n\nStep 2 \u2014 Configure response webhook:\n  URL            : https://<your-n8n-host>/webhook/survey-response\n  Method         : POST\n  Content-Type   : application/json\n  Custom header  : X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\nStep 3 \u2014 Smoke test in browser:\n  https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share?accountID=TEST123&phone=%2B14358684390&first_name=Test\n\n  Submit score 10. Expect email to concierge + review SMS to phone.\n\n\n================================================================================\n9. POSTMAN TEST RECIPES\n================================================================================\n\n9.1 TEST ACTIVATE (schedule survey \u2014 no immediate SMS)\n-------------------------------------------------------\nPOST https://<your-n8n-host>/webhook/activate\n\nHeaders:\n  Content-Type: application/json\n  X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\nBody:\n{\n  \"accountID\": \"TEST001\",\n  \"phone\": \"+14358684390\",\n  \"first_name\": \"Jane\"\n}\n\nExpected: HTTP 202, success true, scheduled_for date returned.\nCheck n8n: Executions -> Waiting (one entry on Activate Wait 30 Days).\n\n9.2 TEST SURVEY RESPONSE (immediate email + promoter SMS)\n----------------------------------------------------------\nPOST https://<your-n8n-host>/webhook/survey-response\n\nHeaders:\n  Content-Type: application/json\n  X-Webhook-Secret: REPLACE_WITH_WEBHOOK_SECRET\n\nBody:\n{\n  \"score\": 10,\n  \"comments\": \"Great service\",\n  \"hidden_fields\": {\n    \"accountID\": \"TEST001\",\n    \"phone\": \"+14358684390\",\n    \"first_name\": \"Jane\"\n  }\n}\n\nExpected: HTTP 200, category \"promoter\".\nCheck n8n: Response Email Concierge, Response Send Review SMS nodes.\n\n9.3 TEST MESSAGEMEDIA DIRECTLY (bypass n8n)\n-------------------------------------------\nPOST https://api.messagemedia.com/v1/messages\n\nHeaders:\n  Authorization: Basic REPLACE_WITH_BASIC_AUTH\n  Accept: application/json\n  Content-Type: application/json\n\nBody:\n{\n  \"messages\": [{\n    \"content\": \"Hello World\",\n    \"destination_number\": \"+14358684390\",\n    \"format\": \"SMS\"\n  }]\n}\n\nExpected: HTTP 202, message status \"queued\".\n\n\n================================================================================\n10. TESTING WITHOUT WAITING 30 DAYS\n================================================================================\n\nPostman /activate does NOT send SMS immediately \u2014 it schedules for +30 days.\n\nTo test SMS send quickly:\n  1. Open node \"Activate Wait 30 Days\" in n8n\n  2. Temporarily change: 30 days -> 1 minute\n  3. Save workflow, send Postman /activate request\n  4. Wait ~1 minute, check Executions for Activate Send Survey SMS\n  5. CHANGE BACK to 30 days before going live\n\nAlternative: use Branch B (/survey-response) with score 10 to trigger SMS now.\n\n\n================================================================================\n11. NODE REFERENCE\n================================================================================\n\nBRANCH A \u2014 ACTIVATE\n  Webhook Activate              Entry point. POST /activate\n  Activate Auth & Validate      Secret check + field validation\n  Activate Is Valid?            Routes valid vs error\n  Activate Build Survey URL     Builds polling.com link + SMS body\n  Activate Respond Accepted     Returns HTTP 202 to CRM immediately\n  Activate Wait 30 Days         Pauses execution 30 days (durable)\n  Activate Send Survey SMS      POST to MessageMedia API\n  Activate Is SMS 2xx?          Checks statusCode 200-299\n  Activate Log SMS Success      Logs message_id, status, accountID\n  Activate Log SMS Failure      Logs upstream error details\n  Activate Respond Error        Returns 401/400 to CRM on bad request\n\nBRANCH B \u2014 SURVEY RESPONSE\n  Webhook Survey Response       Entry point. POST /survey-response\n  Response Auth & Validate      Secret check + parse score + hidden fields\n  Response Is Valid?            Routes valid vs error\n  Response Respond Success      Returns HTTP 200 to polling.com immediately\n  Response Classify             Sets promoter/passive/detractor + review SMS text\n  Response Email Concierge      SendGrid email to user@example.com\n  Response Is Promoter With Phone?  score >= 9 AND valid E.164 phone\n  Response Send Review SMS      MessageMedia SMS with Google review link\n  Response Is Review SMS 2xx?   Checks MessageMedia response\n  Response Log Email Sent       Logs email success\n  Response Log Email Failure    Logs email failure\n  Response Log Review Sent      Logs review SMS success\n  Response Log Review SMS Failure  Logs review SMS failure\n  Response Respond Error        Returns 401/400 on bad request\n\n\n================================================================================\n12. NPS CATEGORIES\n================================================================================\n\n  Score 9-10  -> promoter   -> receives Google review SMS\n  Score 7-8   -> passive    -> email only\n  Score 0-6   -> detractor  -> email only\n\n\n================================================================================\n13. TROUBLESHOOTING\n================================================================================\n\nSYMPTOM                              LIKELY CAUSE / FIX\n--------------------------------------------------------------------------------\n401 Unauthorized on webhook          Wrong/missing X-Webhook-Secret header.\n                                     Must be exactly: REPLACE_WITH_WEBHOOK_SECRET\n\n400 validation_error on /activate    accountID empty or invalid chars.\n                                     phone not E.164 (+country...).\n                                     phone prefix not +63 or +1.\n                                     sender_id not in allow list.\n\n404 Not Found                        Workflow not active.\n                                     Wrong URL (/webhook/ vs /webhook-test/).\n\n202 from /activate but no SMS yet    Normal \u2014 SMS sends after 30-day wait.\n                                     Check Executions -> Waiting tab.\n\nMessageMedia status \"queued\"         Success \u2014 message accepted. Check phone\n                                     or MessageMedia portal for delivery.\n\nMessageMedia 401 unauthorized        Basic auth header wrong. Verify env\n                                     api_key and api_secret.\n\nEmail never arrives                  SendGrid key not set in\n                                     Response Email Concierge node.\n                                     From address not verified in SendGrid.\n\nPromoter no review SMS               phone missing from polling.com hidden\n                                     fields. Configure form (Section 8).\n\n400 invalid_score on /survey-response  Payload missing recognizable NPS score\n                                       field. Check Executions raw input.\n\nExecutions disappear / SMS never sent  n8n database reset wipes Wait node\n                                       state. Re-trigger /activate.\n\n\n================================================================================\n14. SECURITY NOTES\n================================================================================\n\n- Workflow JSON contains MessageMedia credentials and webhook secret inline.\n- Restrict n8n UI access to trusted operators only.\n- Do not commit workflow JSON to public repositories.\n- Rotate webhook secret by editing WEBHOOK_SECRET in both Auth & Validate nodes.\n- Rotate MessageMedia credentials in both Send SMS HTTP nodes.\n- Put n8n behind HTTPS (reverse proxy recommended).\n- Consider rate-limiting webhooks at proxy level (10 req/min per IP).\n\n\n================================================================================\n15. RELATED FILES\n================================================================================\n\n  nps-merged.json          Main production workflow (this document)\n  sinch-sms-test.json      Manual MessageMedia SMS test (Execute in n8n UI)\n  env                      Original credential reference\n  README.md                Extended markdown documentation\n\n\n================================================================================\nEND OF DOCUMENTATION\n================================================================================\n",
+        "height": 8368,
+        "width": 1232
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -4912,
+        -384
+      ],
+      "id": "031db926-8129-445f-8c3b-a1cc7db14adc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#ffh-nps\",\n  \"username\": \"SMS notification\",\n  \"text\": \"{{\n    'NPS text survey scheduled for ' +\n    $json.first_name +\n    ' [' + $json.sender_id + '] on ' +\n    ($json.scheduled_for ? $json.scheduled_for.split('T')[0] : 'unknown') +\n    ' Sonar ID: ' + $json.accountID +\n    ' Phone: ' + $json.phone\n  }}\",\n  \"icon_emoji\": \":speech_balloon:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2368,
+        -384
+      ],
+      "id": "5c764fc2-c161-4cb8-94c3-37c1fcf50ca6",
+      "name": "Activate Slack Notify",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "83db2de4-daf3-4d36-bf9c-a3e30af23cd9",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 202,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1648,
+        -512
+      ],
+      "id": "c9b53996-7d09-4480-b0a2-32b6c34115d2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Webhook Activate').item.json.body.num_time }}",
+        "unit": "={{ $('Webhook Activate').item.json.body.wait_unit }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2112,
+        -176
+      ],
+      "id": "6fe0662f-3c84-409f-acd2-88999ed60b59",
+      "name": "Wait",
+      "webhookId": "d0d96042-65f2-44f0-adaf-0854b92a870f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Activate": {
+      "main": [
+        [
+          {
+            "node": "Activate Auth & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Auth & Validate": {
+      "main": [
+        [
+          {
+            "node": "Activate Is Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Is Valid?": {
+      "main": [
+        [
+          {
+            "node": "Activate Build Survey URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Activate Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Build Survey URL": {
+      "main": [
+        [
+          {
+            "node": "Activate Respond Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Respond Accepted": {
+      "main": [
+        [
+          {
+            "node": "Activate Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Slack Notify": {
+      "main": [
+        [
+          {
+            "node": "Activate Wait 30 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Wait 30 Days": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Send Survey SMS": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Activate Log SMS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Survey Response": {
+      "main": [
+        [
+          {
+            "node": "Response Auth & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Auth & Validate": {
+      "main": [
+        [
+          {
+            "node": "Response Is Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Is Valid?": {
+      "main": [
+        [
+          {
+            "node": "Response Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Respond Success": {
+      "main": [
+        [
+          {
+            "node": "Response Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Classify": {
+      "main": [
+        [
+          {
+            "node": "Response Email Concierge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Response Is Promoter With Phone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Email Concierge": {
+      "main": [
+        [
+          {
+            "node": "Response Log Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Log Email Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Is Promoter With Phone?": {
+      "main": [
+        [
+          {
+            "node": "Response Send Review SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Send Review SMS": {
+      "main": [
+        [
+          {
+            "node": "Response Is Review SMS 2xx?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Log Review SMS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Is Review SMS 2xx?": {
+      "main": [
+        [
+          {
+            "node": "Response Log Review Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Log Review SMS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Activate Log SMS Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Activate Log SMS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Activate Send Survey SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e59b6b54-210c-45ce-aa38-d924e8d43364",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "AoTKoiPNhTQE8QBb",
+  "tags": [
+    {
+      "updatedAt": "2026-05-27T17:00:22.274Z",
+      "createdAt": "2026-05-27T17:00:22.274Z",
+      "id": "eUWxIvDvBvSmbjy8",
+      "name": "nps"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.279Z",
+      "createdAt": "2026-05-27T17:00:22.279Z",
+      "id": "gGtjsohzCSWGIkHK",
+      "name": "sinch"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.283Z",
+      "createdAt": "2026-05-27T17:00:22.283Z",
+      "id": "TZa2jyos546Dw7vM",
+      "name": "polling.com"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.284Z",
+      "createdAt": "2026-05-27T17:00:22.284Z",
+      "id": "ftIXY8zOPfdRbTjg",
+      "name": "production"
+    },
+    {
+      "updatedAt": "2026-05-27T17:29:34.224Z",
+      "createdAt": "2026-05-27T17:29:34.224Z",
+      "id": "FmazaQ9LiNmuaL4m",
+      "name": "merged"
+    },
+    {
+      "updatedAt": "2026-05-29T15:14:03.918Z",
+      "createdAt": "2026-05-29T15:14:03.918Z",
+      "id": "mNJTJtsn28ST5mvj",
+      "name": "messagemedia"
+    }
+  ]
+}

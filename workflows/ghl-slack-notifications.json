@@ -1,0 +1,177 @@
+{
+  "name": "GHL Slack notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-notif",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "a0ebf109-fa63-4ff9-ac8d-01331c6f682f",
+      "name": "Webhook Activate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        80
+      ],
+      "webhookId": "nps-activate"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================================================================\n// VERIFY PRIVATE KEY + PREPARE CLIENT EMAIL NOTIFICATION\n// ===================================================================\n\nconst WEBHOOK_SECRET = 'REPLACE_WITH_WEBHOOK_SECRET';\n\nconst raw = $input.first().json || {};\nconst body = raw.body || {};\n\n// ---------------------------------------------------------------\n// VERIFY PRIVATE KEY\n// ---------------------------------------------------------------\nconst privateKey = String(body.privateKey || '').trim();\n\nif (privateKey !== WEBHOOK_SECRET) {\n  return [{\n    json: {\n      ok: false,\n      status: 401,\n      error_code: 'unauthorized',\n      error: 'Invalid privateKey'\n    }\n  }];\n}\n\n// ---------------------------------------------------------------\n// GET CLIENT INFORMATION\n// ---------------------------------------------------------------\nconst name = String(body.name || '').trim();\nconst email = String(body.email || '').trim();\nconst phone = String(body.phone || ' ')\n  .replace(/[^\\d+]/g, ' ')\n  .trim();\n\n// ---------------------------------------------------------------\n// VALIDATE REQUIRED FIELDS\n// ---------------------------------------------------------------\nconst problems = [];\n\nif (!name) {\n  problems.push('name is required');\n}\n\nif (!email) {\n  problems.push('email is required');\n}\n\nif (!phone) {\n  problems.push('phone is required');\n}\n\nif (problems.length) {\n  return [{\n    json: {\n      ok: false,\n      status: 400,\n      error_code: 'validation_error',\n      error: problems.join('; ')\n    }\n  }];\n}\n\n// ---------------------------------------------------------------\n// BUILD MESSAGE\n// ---------------------------------------------------------------\nconst message =\n  `A survey will be sent to ${name} at ${email} ${phone}.`;\n\n// ---------------------------------------------------------------\n// RETURN CLIENT INFORMATION\n// ---------------------------------------------------------------\nreturn [{\n  json: {\n    ok: true,\n    name,\n    email,\n    phone,\n    message,\n    received_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "3860268a-49b7-41de-863e-7b2bf55fc30c",
+      "name": "Activate Auth & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ok-check",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "513c8a58-3117-4684-8105-e608d14277c4",
+      "name": "Activate Is Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"status_code\": {{ $json.status }},\n  \"error_code\": {{ JSON.stringify($json.error_code) }},\n  \"error\": {{ JSON.stringify($json.error) }}\n}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "60f487e7-bee0-4f2c-9cd3-be611a2a5b2f",
+      "name": "Activate Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"#nps\",\n  \"username\": \"SMS notification\",\n  \"text\": \"{{ $json.message }}\",\n  \"icon_emoji\": \":speech_balloon:\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        64
+      ],
+      "id": "b656f67a-9371-4777-9a06-979324b695f1",
+      "name": "Activate Slack Notify",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Activate": {
+      "main": [
+        [
+          {
+            "node": "Activate Auth & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Auth & Validate": {
+      "main": [
+        [
+          {
+            "node": "Activate Is Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Is Valid?": {
+      "main": [
+        [
+          {
+            "node": "Activate Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Activate Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02b313da-de71-4f13-96a8-e80ace423880",
+  "meta": {
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "0zsCQFgC9n88ujGH",
+  "tags": []
+}

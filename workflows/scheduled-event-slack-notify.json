@@ -49,21 +49,7 @@
       "name": "Slack"
     }
   ],
-  "pinData": {
-    "Webhook": [
-      {
-        "json": {
-          "body": {
-            "name": "John Doe",
-            "email": "john@example.com",
-            "number": "+639171234567",
-            "event_name": "Technical Interview",
-            "schedule_at": "2027-01-05T10:00:00+08:00"
-          }
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [

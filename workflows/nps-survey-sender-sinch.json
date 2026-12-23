@@ -1,0 +1,580 @@
+{
+  "name": "NPS Survey Sender (Sinch + polling.com)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "activate",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "09faf52f-a17e-470f-8648-e6010e22422a",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1760,
+        208
+      ],
+      "webhookId": "nps-activate"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================================================================\n// AUTH + VALIDATE for /activate webhook\n// Returns { ok, status, error_code, error, ...normalized }\n// ===================================================================\n\nconst WEBHOOK_SECRET = 'REPLACE_WITH_WEBHOOK_SECRET';\n\nconst ALLOWED_SENDERS  = ['CONCIERGE', 'INFOWEST', '+18334362311'];\nconst ALLOWED_PREFIXES = ['+63', '+1'];\n\nfunction timingSafeEqual(a, b) {\n  a = String(a == null ? '' : a);\n  b = String(b == null ? '' : b);\n  if (a.length !== b.length) {\n    let dummy = 0;\n    for (let i = 0; i < a.length; i++) dummy |= a.charCodeAt(i);\n    return false;\n  }\n  let result = 0;\n  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return result === 0;\n}\n\nconst raw     = $input.first().json || {};\nconst headers = raw.headers || {};\nconst body    = raw.body    || {};\n\nconst provided = headers['x-webhook-secret']\n              || headers['X-Webhook-Secret']\n              || (raw.query && raw.query.secret)\n              || '';\n\nif (!timingSafeEqual(provided, WEBHOOK_SECRET)) {\n  return [{ json: { ok: false, status: 401, error_code: 'unauthorized', error: 'Unauthorized' }}];\n}\n\nconst accountID  = String(body.accountID  || body.account_id || '').trim();\nconst phone      = String(body.phone      || body.to         || '').trim();\nconst first_name = String(body.first_name || body.firstName  || 'there').trim();\nconst sender_id  = String(body.sender_id  || body.from       || 'CONCIERGE').trim();\nconst activation_date_input = body.activation_date || body.activated_at || null;\n\nconst problems = [];\n\nif (!/^[a-zA-Z0-9_\\-]{1,64}$/.test(accountID)) {\n  problems.push('accountID required (alphanumeric, dash, underscore; max 64)');\n}\nif (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {\n  problems.push('phone must be E.164, e.g. +639171234567');\n}\nif (ALLOWED_PREFIXES.length && !ALLOWED_PREFIXES.some(p => phone.startsWith(p))) {\n  problems.push('phone country prefix not allowed');\n}\nif (!first_name || first_name.length > 50) {\n  problems.push('first_name invalid (1-50 chars)');\n}\nif (!sender_id || sender_id.length > 11 || !ALLOWED_SENDERS.includes(sender_id)) {\n  problems.push('sender_id not in allow list');\n}\n\nlet activationDate;\nif (activation_date_input) {\n  activationDate = new Date(activation_date_input);\n  if (isNaN(activationDate.getTime())) problems.push('activation_date is not a valid ISO date');\n} else {\n  activationDate = new Date();\n}\n\nif (problems.length) {\n  return [{ json: { ok: false, status: 400, error_code: 'validation_error', error: problems.join('; ') } }];\n}\n\nconst scheduledFor = new Date(activationDate.getTime() + 30 * 24 * 60 * 60 * 1000);\n\nreturn [{ json: {\n  ok: true,\n  accountID,\n  phone,\n  first_name,\n  sender_id,\n  activation_date: activationDate.toISOString(),\n  scheduled_for:   scheduledFor.toISOString(),\n  received_at:     new Date().toISOString()\n}}];"
+      },
+      "id": "a1293eaa-1a62-4b4e-8ee7-7e68e3763b7c",
+      "name": "Auth & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ok-check",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3e06c28a-e9aa-4746-a8a5-738e9862312f",
+      "name": "Is Authorized & Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1328,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "accountID",
+              "value": "={{ $json.accountID }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "first_name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "sender_id",
+              "value": "={{ $json.sender_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b5",
+              "name": "activation_date",
+              "value": "={{ $json.activation_date }}",
+              "type": "string"
+            },
+            {
+              "id": "b6",
+              "name": "scheduled_for",
+              "value": "={{ $json.scheduled_for }}",
+              "type": "string"
+            },
+            {
+              "id": "b7",
+              "name": "survey_url",
+              "value": "=https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share?accountID={{ encodeURIComponent($json.accountID) }}&phone={{ encodeURIComponent($json.phone) }}&first_name={{ encodeURIComponent($json.first_name) }}",
+              "type": "string"
+            },
+            {
+              "id": "b8",
+              "name": "sms_body",
+              "value": "=Hi {{ $json.first_name }}, how did we do on your fiber install? Tap to rate (takes 30 seconds): https://app.polling.com/forms/e2be72bb-d570-47f0-aa91-131fcebbf078/share?accountID={{ encodeURIComponent($json.accountID) }}&phone={{ encodeURIComponent($json.phone) }}&first_name={{ encodeURIComponent($json.first_name) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "68585fb5-8ed1-4435-99b5-a66dc18f41e9",
+      "name": "Build Survey URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1104,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"accountID\": {{ JSON.stringify($json.accountID) }},\n  \"scheduled_for\": {{ JSON.stringify($json.scheduled_for) }},\n  \"message\": \"NPS survey SMS scheduled for 30 days after activation\"\n}",
+        "options": {
+          "responseCode": 202,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "295dd9e5-6241-43c1-a1d5-5c338b91169c",
+      "name": "Respond Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -880,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "881fcd6a-b24f-4e08-bc79-b1ebaf92fa2c",
+      "name": "Wait 30 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -656,
+        112
+      ],
+      "webhookId": "nps-wait-30d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us.sms.api.sinch.com/xms/v1/FiberFastHomes_OIF_0001/batches",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"from\":              {{ JSON.stringify($json.sender_id) }},\n  \"to\":                [{{ JSON.stringify($json.phone) }}],\n  \"body\":              {{ JSON.stringify($json.sms_body) }},\n  \"client_reference\":  {{ JSON.stringify($json.accountID) }}\n}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "e416a5ba-567b-4219-81e2-78ff3fd453d9",
+      "name": "Send Survey SMS via Sinch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -448,
+        112
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "status-min",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "largerEqual"
+              }
+            },
+            {
+              "id": "status-max",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 299,
+              "operator": {
+                "type": "number",
+                "operation": "smallerEqual"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "579093f1-3d49-4f04-b12b-0b6abcb1e83a",
+      "name": "Is 2xx Response?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "level",
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "event",
+              "value": "nps_survey_sms_sent",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "batch_id",
+              "value": "={{ $json.body && $json.body.id }}",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "s5",
+              "name": "accountID",
+              "value": "={{ $json.body && $json.body.client_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "s6",
+              "name": "to",
+              "value": "={{ ($json.body && $json.body.to) ? $json.body.to.join(',') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "s7",
+              "name": "from",
+              "value": "={{ $json.body && $json.body.from }}",
+              "type": "string"
+            },
+            {
+              "id": "s8",
+              "name": "created_at",
+              "value": "={{ $json.body && $json.body.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "s9",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3e0fb568-5125-4a98-8396-d5121ddf229c",
+      "name": "Log Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "level",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "event",
+              "value": "nps_survey_sms_failed",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "upstream_status_code",
+              "value": "={{ $json.statusCode || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "upstream_error_code",
+              "value": "={{ ($json.body && $json.body.code) || ($json.error && $json.error.message) || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "upstream_error_text",
+              "value": "={{ ($json.body && ($json.body.text || $json.body.message)) || ($json.error && $json.error.message) || 'no detail' }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c5c23f5-5932-4d72-b49e-e8d854e078a9",
+      "name": "Log Send Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"status_code\": {{ $json.status }},\n  \"error_code\": {{ JSON.stringify($json.error_code) }},\n  \"error\": {{ JSON.stringify($json.error) }}\n}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "2f7029e2-8dec-4ee9-bdf8-1f6cf6b17be9",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -1104,
+        352
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Auth & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth & Validate": {
+      "main": [
+        [
+          {
+            "node": "Is Authorized & Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Authorized & Valid?": {
+      "main": [
+        [
+          {
+            "node": "Build Survey URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Survey URL": {
+      "main": [
+        [
+          {
+            "node": "Respond Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Accepted": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 Days": {
+      "main": [
+        [
+          {
+            "node": "Send Survey SMS via Sinch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Survey SMS via Sinch": {
+      "main": [
+        [
+          {
+            "node": "Is 2xx Response?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Send Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is 2xx Response?": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Send Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c9c5ab9b-ce4f-4c3b-b62a-1aaa924c8883",
+  "meta": {
+    "instanceId": "72d6d7d212b5c0c0ebd33eeec74c88dc9adffad7ceea2a778bf06b5bc2bb3319"
+  },
+  "nodeGroups": [],
+  "id": "wgv8liXA8wE1gCDQ",
+  "tags": [
+    {
+      "updatedAt": "2026-05-27T17:00:22.274Z",
+      "createdAt": "2026-05-27T17:00:22.274Z",
+      "id": "eUWxIvDvBvSmbjy8",
+      "name": "nps"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.279Z",
+      "createdAt": "2026-05-27T17:00:22.279Z",
+      "id": "gGtjsohzCSWGIkHK",
+      "name": "sinch"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.283Z",
+      "createdAt": "2026-05-27T17:00:22.283Z",
+      "id": "TZa2jyos546Dw7vM",
+      "name": "polling.com"
+    },
+    {
+      "updatedAt": "2026-05-27T17:00:22.284Z",
+      "createdAt": "2026-05-27T17:00:22.284Z",
+      "id": "ftIXY8zOPfdRbTjg",
+      "name": "production"
+    }
+  ]
+}
